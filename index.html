@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физическая лаборатория Смешариков</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; }
+:root { --primary: #4a90d9; --secondary: #f39c12; --success: #27ae60; --danger: #e74c3c; --card-bg: rgba(255, 255, 255, 0.92); --shadow: 0 8px 32px rgba(0, 0, 0, 0.25); --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.35); }
+@font-face { font-family: 'GameFont'; src: local('Comic Sans MS'), local('Arial Rounded MT Bold'), local('Arial'); }
+body { 
+  font-family: 'GameFont', 'Comic Sans MS', cursive, sans-serif; 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh; 
+  overflow-x: hidden; 
+  position: relative;
+  transition: background-image 1.5s ease;
+}
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 0;
+  pointer-events: none;
+}
+.custom-cursor { position: fixed; width: 28px; height: 28px; pointer-events: none; z-index: 100000; transform: translate(-50%, -50%); transition: transform 0.1s ease; }
+.custom-cursor svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+.cursor-dot { position: fixed; width: 8px; height: 8px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 100001; transform: translate(-50%, -50%); box-shadow: 0 0 10px #fff, 0 0 20px #4a90d9; }
+.bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0.4; }
+.molecule { position: absolute; border-radius: 50%; opacity: 0.2; animation: float linear infinite; }
+@keyframes float { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.2; } 90% { opacity: 0.2; } 100% { transform: translateY(-100px) rotate(360deg); opacity: 0; } }
+.energy-particle { position: absolute; width: 4px; height: 4px; background: #f39c12; border-radius: 50%; opacity: 0.4; animation: sparkle 3s ease-in-out infinite; }
+@keyframes sparkle { 0%, 100% { opacity: 0.2; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.5); } }
+.screen { display: none; min-height: 100vh; padding: 20px; position: relative; z-index: 1; animation: fadeIn 0.5s ease; }
+.screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.card { background: var(--card-bg); border-radius: 24px; padding: 40px; box-shadow: var(--shadow); max-width: 700px; width: 100%; text-align: center; position: relative; overflow: hidden; backdrop-filter: blur(8px); }
+.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, #4a90d9, #f39c12, #27ae60, #e74c3c); }
+h1 { font-size: 2.2em; color: #2c3e50; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(255,255,255,0.5); }
+h2 { font-size: 1.8em; color: #34495e; margin-bottom: 20px; }
+h3 { font-size: 1.4em; color: #2c3e50; margin: 15px 0 10px; }
+.subtitle { font-size: 1.1em; color: #2c3e50; margin-bottom: 30px; font-weight: bold; }
+.name-input { width: 100%; max-width: 350px; padding: 16px 24px; font-size: 1.2em; border: 3px solid #dfe6e9; border-radius: 16px; outline: none; text-align: center; font-family: inherit; transition: all 0.3s ease; background: #f8f9fa; }
+.name-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.2); background: #fff; }
+.btn { display: inline-block; padding: 16px 40px; font-size: 1.2em; font-family: inherit; font-weight: bold; border: none; border-radius: 16px; cursor: none !important; transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); position: relative; overflow: hidden; text-decoration: none; color: white; margin: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+.btn:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.btn:active { transform: translateY(-1px) scale(0.98); }
+.btn-primary { background: linear-gradient(135deg, #4a90d9, #357abd); }
+.btn-secondary { background: linear-gradient(135deg, #f39c12, #e67e22); }
+.btn-success { background: linear-gradient(135deg, #27ae60, #1e8449); }
+.btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.btn-back { background: linear-gradient(135deg, #95a5a6, #7f8c8d); padding: 12px 28px; font-size: 1em; }
+.btn-skip { background: linear-gradient(135deg, #95a5a6, #7f8c8d); padding: 10px 22px; font-size: 0.95em; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.btn-skip:hover { background: linear-gradient(135deg, #7f8c8d, #6c757d); }
+.btn-finish { background: linear-gradient(135deg, #e74c3c, #c0392b); padding: 10px 22px; font-size: 0.95em; box-shadow: 0 4px 12px rgba(231,76,60,0.3); }
+.btn-finish:hover { background: linear-gradient(135deg, #c0392b, #a93226); }
+.btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.3); border-radius: 50%; transform: translate(-50%, -50%); transition: width 0.6s, height 0.6s; }
+.btn:hover::after { width: 300px; height: 300px; }
+.characters-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 700px; width: 100%; margin: 20px 0; }
+.character-card { background: var(--card-bg); border-radius: 20px; padding: 20px; text-align: center; box-shadow: var(--shadow); transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); cursor: none !important; border: 4px solid transparent; }
+.character-card:hover { transform: translateY(-8px) scale(1.05); box-shadow: var(--shadow-hover); border-color: var(--secondary); }
+.character-card.selected { border-color: var(--success); box-shadow: 0 0 30px rgba(39, 174, 96, 0.4); transform: scale(1.08); }
+.character-card svg { width: 100%; max-width: 120px; height: auto; margin-bottom: 10px; }
+.character-name { font-size: 1em; font-weight: bold; color: #2c3e50; }
+.welcome-character { margin: 20px 0; }
+.welcome-character svg { width: 150px; height: 150px; animation: bounce 2s ease-in-out infinite; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+.player-info { background: rgba(255,255,255,0.85); border-radius: 16px; padding: 12px 24px; margin-bottom: 20px; color: #2c3e50; font-size: 1.1em; backdrop-filter: blur(10px); font-weight: bold; }
+.sound-toggle { position: fixed; top: 20px; right: 20px; z-index: 1000; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5em; cursor: none !important; box-shadow: var(--shadow); transition: all 0.3s ease; }
+.sound-toggle:hover { transform: scale(1.1); }
+.back-button-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; }
+.stats-bar { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 15px 0; }
+.stat-item { background: rgba(255,255,255,0.85); border-radius: 12px; padding: 10px 20px; color: #2c3e50; font-weight: bold; backdrop-filter: blur(10px); }
+@media (max-width: 768px) { .card { padding: 25px; margin: 10px; } h1 { font-size: 1.6em; } h2 { font-size: 1.4em; } .characters-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; } .character-card { padding: 12px; } .character-card svg { max-width: 80px; } .btn { padding: 12px 24px; font-size: 1em; } }
+@media (max-width: 480px) { .characters-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } .character-name { font-size: 0.8em; } .card { padding: 20px; border-radius: 16px; } }
+.slide-in { animation: slideIn 0.5s ease forwards; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+.modes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; max-width: 700px; width: 100%; margin: 20px 0; }
+.mode-card { background: var(--card-bg); border-radius: 20px; padding: 24px; text-align: center; box-shadow: var(--shadow); transition: all 0.3s ease; cursor: none !important; }
+.mode-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+.mode-icon { font-size: 2.5em; margin-bottom: 10px; }
+.mode-title { font-size: 1.1em; font-weight: bold; color: #2c3e50; }
+.notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: white; padding: 16px 32px; border-radius: 16px; box-shadow: var(--shadow-hover); z-index: 10000; transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); font-weight: bold; }
+.notification.show { transform: translateX(-50%) translateY(0); }
+.notification.success { border-left: 5px solid var(--success); color: var(--success); }
+.notification.error { border-left: 5px solid var(--danger); color: var(--danger); }
+.game-container { max-width: 800px; width: 100%; }
+.game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.game-info { background: rgba(255,255,255,0.85); padding: 10px 20px; border-radius: 12px; color: #2c3e50; font-weight: bold; backdrop-filter: blur(10px); }
+.task-card { background: var(--card-bg); border-radius: 24px; padding: 30px; box-shadow: var(--shadow); margin-bottom: 20px; text-align: left; }
+.task-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 3px solid #ecf0f1; }
+.task-number { background: linear-gradient(135deg, #4a90d9, #357abd); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5em; font-weight: bold; box-shadow: 0 4px 15px rgba(74, 144, 217, 0.4); }
+.task-level { background: linear-gradient(135deg, #f39c12, #e67e22); color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9em; font-weight: bold; }
+.task-navigation { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 16px; border: 2px solid #ecf0f1; }
+.task-dot { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #bdc3c7; background: #ecf0f1; cursor: none !important; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85em; color: #7f8c8d; position: relative; }
+.task-dot:hover { transform: scale(1.15); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.task-dot:active { transform: scale(0.95); }
+.task-dot.unsolved { background: #ecf0f1; border-color: #bdc3c7; color: #7f8c8d; }
+.task-dot.correct { background: linear-gradient(135deg, #27ae60, #1e8449); border-color: #27ae60; color: white; box-shadow: 0 2px 8px rgba(39, 174, 96, 0.4); }
+.task-dot.incorrect { background: linear-gradient(135deg, #e74c3c, #c0392b); border-color: #e74c3c; color: white; box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4); animation: pulse-red 2s ease-in-out infinite; }
+.task-dot.current { background: linear-gradient(135deg, #f39c12, #e67e22); border-color: #f39c12; color: white; box-shadow: 0 0 0 4px rgba(243, 156, 18, 0.3), 0 4px 12px rgba(243, 156, 18, 0.5); animation: pulse-current 1.5s ease-in-out infinite; transform: scale(1.1); }
+@keyframes pulse-current { 0%, 100% { box-shadow: 0 0 0 4px rgba(243, 156, 18, 0.3), 0 4px 12px rgba(243, 156, 18, 0.5); } 50% { box-shadow: 0 0 0 8px rgba(243, 156, 18, 0.1), 0 4px 16px rgba(243, 156, 18, 0.7); } }
+@keyframes pulse-red { 0%, 100% { box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4); } 50% { box-shadow: 0 2px 12px rgba(231, 76, 60, 0.6); } }
+.task-dot .dot-number { font-size: 0.9em; font-weight: bold; }
+.task-dot.correct .dot-number::after, .task-dot.incorrect .dot-number::after { content: '✓'; font-size: 0.7em; margin-left: 2px; }
+.task-dot.incorrect .dot-number::after { content: '✗'; }
+.task-question { font-size: 1.2em; color: #2c3e50; margin-bottom: 15px; line-height: 1.6; }
+.skip-finish-container { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px dashed #ecf0f1; }
+.task-data-section { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 20px 0; background-color: #faf6e8; background-image: linear-gradient(rgba(100, 149, 237, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(100, 149, 237, 0.25) 1px, transparent 1px); background-size: 20px 20px; border-radius: 12px; border: 2px solid #d4c9a8; overflow: hidden; }
+.task-data-left { padding: 20px; border-right: 2px solid #2c3e50; }
+.task-data-right { padding: 20px; background-color: #faf6e8; background-image: linear-gradient(rgba(100, 149, 237, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(100, 149, 237, 0.25) 1px, transparent 1px); background-size: 20px 20px; }
+.task-data-title { font-size: 1.3em; font-weight: bold; color: #2c3e50; margin-bottom: 12px; border-bottom: 3px solid #f39c12; padding-bottom: 4px; display: inline-block; }
+.task-data-content { color: #2c3e50; font-size: 1.05em; line-height: 1.6; font-family: 'Courier New', monospace; }
+.task-data-content p { margin: 4px 0; }
+.task-data-divider { height: 3px; background: #2c3e50; margin: 15px 0; }
+.task-data-hint { color: #c0392b; font-style: italic; font-size: 0.95em; margin-top: 10px; }
+.answer-section { margin: 25px 0; text-align: center; }
+.answer-input { width: 100%; max-width: 300px; padding: 16px 24px; font-size: 1.3em; border: 3px solid #dfe6e9; border-radius: 16px; outline: none; text-align: center; font-family: inherit; transition: all 0.3s ease; background: #f8f9fa; }
+.answer-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.2); background: #fff; }
+.answer-input.correct { border-color: var(--success); background: #d5f4e6; box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.2); }
+.answer-input.incorrect { border-color: var(--danger); background: #fadbd8; box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.2); animation: shake 0.5s ease; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+.feedback { margin: 20px 0; padding: 20px; border-radius: 16px; font-size: 1.1em; font-weight: bold; display: none; }
+.feedback.show { display: block; animation: fadeIn 0.5s ease; }
+.feedback.correct { background: #d5f4e6; color: var(--success); border: 3px solid var(--success); }
+.feedback.incorrect { background: #fadbd8; color: var(--danger); border: 3px solid var(--danger); }
+.solution-block { background: #fff9e6; border: 3px solid var(--secondary); border-radius: 16px; padding: 20px; margin: 20px 0; display: none; text-align: left; }
+.solution-block.show { display: block; animation: fadeIn 0.5s ease; }
+.solution-block h4 { color: var(--secondary); margin-bottom: 15px; font-size: 1.2em; }
+.solution-block p { color: #34495e; line-height: 1.6; margin-bottom: 10px; }
+.formula-block { background: linear-gradient(135deg, #ebf5fb, #d6eaf8); border: 3px solid var(--primary); border-radius: 16px; padding: 20px; margin: 15px 0; text-align: center; }
+.formula-block h4 { color: var(--primary); margin-bottom: 10px; font-size: 1.2em; }
+.formula-text { font-size: 1.8em; color: #2c3e50; font-weight: bold; font-family: 'Courier New', monospace; margin: 10px 0; }
+.game-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.test-options { display: grid; gap: 12px; margin: 20px 0; }
+.test-option { background: #f8f9fa; border: 3px solid #dfe6e9; border-radius: 12px; padding: 15px 20px; font-size: 1.05em; cursor: none !important; transition: all 0.3s ease; text-align: left; font-family: inherit; color: #2c3e50; font-weight: bold; }
+.test-option:hover { border-color: var(--primary); background: #ebf5fb; transform: translateX(5px); }
+.test-option.selected { border-color: var(--primary); background: #d6eaf8; transform: translateX(5px); }
+.test-option.correct-answer { border-color: var(--success); background: #d5f4e6; }
+.test-option.wrong-answer { border-color: var(--danger); background: #fadbd8; }
+.test-option .option-letter { display: inline-block; background: linear-gradient(135deg, #4a90d9, #357abd); color: white; width: 32px; height: 32px; border-radius: 50%; text-align: center; line-height: 32px; margin-right: 12px; font-weight: bold; font-size: 0.95em; }
+.test-option.selected .option-letter { background: linear-gradient(135deg, #27ae60, #1e8449); }
+.test-option.correct-answer .option-letter { background: linear-gradient(135deg, #27ae60, #1e8449); }
+.test-option.wrong-answer .option-letter { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.topics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; max-width: 700px; width: 100%; margin: 20px 0; }
+.topic-card { background: var(--card-bg); border-radius: 16px; padding: 20px; text-align: center; box-shadow: var(--shadow); transition: all 0.3s ease; cursor: none !important; border: 3px solid transparent; }
+.topic-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: var(--secondary); }
+.topic-icon { font-size: 2em; margin-bottom: 10px; }
+.topic-title { font-size: 1em; font-weight: bold; color: #2c3e50; }
+.confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+.confetti { position: absolute; top: -20px; animation: confetti-fall 3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; box-shadow: 0 0 10px rgba(255,255,255,0.8); }
+@keyframes confetti-fall { 0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; } 25% { transform: translateY(25vh) rotate(180deg) scale(1.2); opacity: 1; } 50% { transform: translateY(50vh) rotate(360deg) scale(1); opacity: 0.9; } 75% { transform: translateY(75vh) rotate(540deg) scale(0.8); opacity: 0.6; } 100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; } }
+.rain-drop { position: absolute; top: -30px; animation: rain-fall 1.5s linear forwards; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: 0 0 8px rgba(74, 144, 217, 0.6); }
+@keyframes rain-fall { 0% { transform: translateY(0) scaleY(1); opacity: 1; } 70% { opacity: 0.8; } 100% { transform: translateY(110vh) scaleY(1.5); opacity: 0; } }
+.final-screen { text-align: center; }
+.final-score { font-size: 3em; color: var(--primary); margin: 20px 0; text-shadow: 2px 2px 4px rgba(255,255,255,0.5); }
+.final-message { font-size: 1.3em; color: #34495e; margin: 20px 0; line-height: 1.6; }
+.companion-wrapper { position: fixed; z-index: 100; transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+.companion-character { position: relative; display: inline-block; }
+.companion-character svg { width: 120px; height: 120px; transition: all 0.3s ease; }
+.companion-character svg.happy { animation: happyJump 0.8s ease-in-out infinite; }
+.companion-character svg.sad { animation: sadCry 2s ease-in-out infinite; }
+@keyframes happyJump { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-20px) rotate(-5deg); } 75% { transform: translateY(-20px) rotate(5deg); } }
+@keyframes sadCry { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.motivation-bubble { position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%); background: white; border: 3px solid var(--primary); border-radius: 20px; padding: 12px 18px; font-size: 0.95em; color: #2c3e50; box-shadow: 0 4px 15px rgba(0,0,0,0.2); max-width: 250px; opacity: 0; transition: all 0.5s ease; pointer-events: none; z-index: 200; white-space: nowrap; }
+.motivation-bubble.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.motivation-bubble::after { content: ''; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 12px solid var(--primary); }
+.eye-blink { animation: blink 4s infinite; }
+@keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 900px; width: 100%; margin: 20px 0; }
+.lab-card { background: var(--card-bg); border-radius: 20px; padding: 24px; text-align: center; box-shadow: var(--shadow); transition: all 0.3s ease; cursor: none !important; border: 3px solid transparent; }
+.lab-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: var(--primary); }
+.lab-number { background: linear-gradient(135deg, #4a90d9, #357abd); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8em; font-weight: bold; margin: 0 auto 15px; box-shadow: 0 4px 15px rgba(74, 144, 217, 0.4); }
+.lab-title { font-size: 1em; font-weight: bold; color: #2c3e50; line-height: 1.4; }
+.lab-icon { font-size: 2.5em; margin-bottom: 10px; }
+.lab-open-hint { margin-top: 10px; font-size: .82em; color: #27ae60; font-weight: bold; }
+.lab-note { margin-top: 18px; font-size: .95em; color: #e67e22; line-height: 1.5; }
+.lab-open-card { background: var(--card-bg); border-radius: 24px; padding: 40px; box-shadow: var(--shadow); max-width: 600px; width: 100%; text-align: center; position: relative; overflow: hidden; }
+.lab-open-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, #4a90d9, #f39c12, #27ae60, #e74c3c); }
+.lab-open-emoji { font-size: 5em; margin-bottom: 15px; animation: bounce 2s ease-in-out infinite; }
+.lab-open-title { font-size: 1.6em; color: #2c3e50; margin-bottom: 10px; font-weight: bold; }
+.lab-open-number { display: inline-block; background: linear-gradient(135deg, #4a90d9, #357abd); color: white; padding: 6px 20px; border-radius: 20px; font-size: 1em; font-weight: bold; margin-bottom: 20px; }
+.lab-open-desc { color: #34495e; font-size: 1.05em; line-height: 1.6; margin-bottom: 25px; }
+.lab-open-btn { display: inline-block; padding: 18px 40px; font-size: 1.3em; font-family: inherit; font-weight: bold; border: none; border-radius: 16px; cursor: none !important; background: linear-gradient(135deg, #27ae60, #1e8449); color: white; box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4); transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); margin: 8px; }
+.lab-open-btn:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 10px 30px rgba(39, 174, 96, 0.5); }
+.lab-open-btn-secondary { display: inline-block; padding: 12px 28px; font-size: 1em; font-family: inherit; font-weight: bold; border: none; border-radius: 16px; cursor: none !important; background: linear-gradient(135deg, #95a5a6, #7f8c8d); color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.3s ease; margin: 8px; }
+.lab-open-btn-secondary:hover { transform: translateY(-3px); }
+.lab-warning { background: #fff9e6; border: 2px solid #f39c12; border-radius: 12px; padding: 12px 18px; margin-top: 20px; color: #e67e22; font-size: 0.95em; line-height: 1.5; }
+.olymp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 750px; width: 100%; margin: 20px 0; }
+.olymp-card { background: var(--card-bg); border-radius: 20px; padding: 30px 20px; text-align: center; box-shadow: var(--shadow); transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); cursor: none !important; border: 4px solid transparent; }
+.olymp-card:hover { transform: translateY(-8px) scale(1.03); box-shadow: var(--shadow-hover); }
+.olymp-bronze { border-color: #cd7f32; }
+.olymp-bronze:hover { background: #fdf3e7; }
+.olymp-silver { border-color: #b0b0b0; }
+.olymp-silver:hover { background: #f4f6f7; }
+.olymp-gold { border-color: #ffd700; }
+.olymp-gold:hover { background: #fffbe6; }
+.olymp-medal { font-size: 3.5em; margin-bottom: 10px; }
+.olymp-title { font-size: 1.15em; font-weight: bold; margin-bottom: 8px; }
+.olymp-bronze .olymp-title { color: #b06a1c; }
+.olymp-silver .olymp-title { color: #707b7c; }
+.olymp-gold .olymp-title { color: #d4ac0d; }
+.olymp-desc { font-size: 0.9em; color: #7f8c8d; line-height: 1.4; }
+@media (max-width: 600px) { .olymp-grid { grid-template-columns: 1fr; gap: 14px; } .olymp-card { padding: 20px; } .olymp-medal { font-size: 2.5em; } }
+.error-empty { padding: 40px 20px; color: #7f8c8d; font-size: 1.1em; }
+.error-empty-icon { font-size: 4em; margin-bottom: 15px; }
+.error-count-badge { background: var(--danger); color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85em; margin-left: 8px; }
+.error-mode-card { position: relative; }
+.error-mode-card .error-badge { position: absolute; top: 10px; right: 10px; background: var(--danger); color: white; padding: 4px 10px; border-radius: 10px; font-size: 0.8em; font-weight: bold; }
+.error-topic-info { background: #fff9e6; border: 2px solid var(--secondary); border-radius: 12px; padding: 12px 18px; margin: 15px 0; color: #e67e22; font-size: 0.95em; }
+.stats-screen-card { max-width: 900px; padding: 30px; }
+.stats-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 25px; }
+.stats-overview-item { background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 16px; padding: 15px 10px; text-align: center; }
+.stats-overview-value { font-size: 1.8em; font-weight: bold; color: var(--primary); }
+.stats-overview-label { font-size: 0.85em; color: #7f8c8d; margin-top: 5px; }
+.stats-section-title { font-size: 1.3em; color: #2c3e50; margin: 20px 0 15px; text-align: left; border-bottom: 2px solid #ecf0f1; padding-bottom: 8px; }
+.topic-stat-row { background: #f8f9fa; border-radius: 12px; padding: 15px; margin-bottom: 12px; text-align: left; transition: all 0.3s ease; border-left: 5px solid #bdc3c7; }
+.topic-stat-row.weak { border-left-color: var(--danger); background: #fdf2f2; }
+.topic-stat-row.medium { border-left-color: var(--secondary); background: #fef9e7; }
+.topic-stat-row.strong { border-left-color: var(--success); background: #eafaf1; }
+.topic-stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+.topic-stat-name { font-weight: bold; color: #2c3e50; font-size: 1em; }
+.topic-stat-percent { font-size: 1.3em; font-weight: bold; }
+.topic-stat-percent.weak { color: var(--danger); }
+.topic-stat-percent.medium { color: var(--secondary); }
+.topic-stat-percent.strong { color: var(--success); }
+.topic-stat-bar { height: 14px; background: #ecf0f1; border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+.topic-stat-bar-fill { height: 100%; border-radius: 10px; transition: width 1s ease; }
+.topic-stat-bar-fill.weak { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+.topic-stat-bar-fill.medium { background: linear-gradient(90deg, #f39c12, #e67e22); }
+.topic-stat-bar-fill.strong { background: linear-gradient(90deg, #27ae60, #1e8449); }
+.topic-stat-details { display: flex; gap: 15px; font-size: 0.85em; color: #7f8c8d; flex-wrap: wrap; }
+.topic-stat-details span { background: white; padding: 3px 10px; border-radius: 8px; }
+.stats-empty { padding: 40px 20px; color: #7f8c8d; }
+.stats-empty-icon { font-size: 4em; margin-bottom: 15px; }
+.stats-top-list { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+@media (max-width: 600px) { .stats-top-list { grid-template-columns: 1fr; } }
+.stats-top-box { background: #f8f9fa; border-radius: 16px; padding: 15px; text-align: left; }
+.stats-top-box h4 { margin-bottom: 10px; font-size: 1em; }
+.stats-top-box .top-item { padding: 6px 0; border-bottom: 1px solid #ecf0f1; font-size: 0.9em; display: flex; justify-content: space-between; }
+.stats-top-box .top-item:last-child { border-bottom: none; }
+.stats-top-box.good h4 { color: var(--success); }
+.stats-top-box.bad h4 { color: var(--danger); }
+.stats-legend { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 15px; font-size: 0.85em; color: #7f8c8d; }
+.stats-legend-item { display: flex; align-items: center; gap: 6px; }
+.stats-legend-color { width: 14px; height: 14px; border-radius: 4px; }
+.stats-reset-btn { margin-top: 20px; }
+.study-sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 900px; width: 100%; margin: 20px 0; }
+.study-section-card { background: var(--card-bg); border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow); transition: all 0.3s ease; cursor: none !important; border: 4px solid transparent; }
+.study-section-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+.study-section-card.section-thermal { border-color: #e74c3c; }
+.study-section-card.section-thermal:hover { background: #fdf2f2; }
+.study-section-card.section-electric { border-color: #f39c12; }
+.study-section-card.section-electric:hover { background: #fef9e7; }
+.study-section-card.section-magnetic { border-color: #9b59b6; }
+.study-section-card.section-magnetic:hover { background: #f5eef8; }
+.study-section-card.section-light { border-color: #27ae60; }
+.study-section-card.section-light:hover { background: #eafaf1; }
+.study-section-icon { font-size: 3em; margin-bottom: 10px; }
+.study-section-title { font-size: 1.2em; font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
+.study-section-count { font-size: 0.9em; color: #7f8c8d; }
+.study-topics-list { max-width: 700px; width: 100%; margin: 20px 0; text-align: left; }
+.study-topic-item { background: var(--card-bg); border-radius: 16px; padding: 18px 22px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: none !important; transition: all 0.3s ease; border-left: 5px solid var(--primary); display: flex; align-items: center; gap: 15px; }
+.study-topic-item:hover { transform: translateX(8px); box-shadow: var(--shadow-hover); }
+.study-topic-num { background: linear-gradient(135deg, #4a90d9, #357abd); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1em; flex-shrink: 0; }
+.study-topic-name { font-size: 1.05em; color: #2c3e50; font-weight: bold; }
+.study-explanation-card { max-width: 800px; padding: 30px; text-align: left; }
+.study-explanation-card h2 { text-align: center; margin-bottom: 25px; }
+.study-formula-block { background: linear-gradient(135deg, #ebf5fb, #d6eaf8); border: 3px solid var(--primary); border-radius: 16px; padding: 25px; margin: 20px 0; text-align: center; }
+.study-formula { font-size: 2em; color: #2c3e50; font-weight: bold; margin: 15px 0; font-family: 'Courier New', monospace; }
+.study-formula-label { color: #7f8c8d; font-size: 0.95em; margin-bottom: 10px; }
+.study-terms-block { background: #f8f9fa; border-radius: 16px; padding: 20px; margin: 20px 0; }
+.study-terms-block h3 { color: var(--primary); margin-bottom: 15px; font-size: 1.2em; }
+.study-term-item { background: white; border-radius: 10px; padding: 12px 15px; margin-bottom: 10px; border-left: 4px solid var(--secondary); }
+.study-term-name { font-weight: bold; color: #2c3e50; font-size: 1.05em; margin-bottom: 5px; }
+.study-term-desc { color: #34495e; font-size: 0.95em; line-height: 1.5; }
+.study-variables-block { background: #fff9e6; border-radius: 16px; padding: 20px; margin: 20px 0; border: 2px solid var(--secondary); }
+.study-variables-block h3 { color: var(--secondary); margin-bottom: 15px; font-size: 1.2em; }
+.study-variable-item { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #ecf0f1; }
+.study-variable-item:last-child { border-bottom: none; }
+.study-variable-letter { font-family: 'Courier New', monospace; font-size: 1.3em; font-weight: bold; color: var(--primary); min-width: 40px; }
+.study-variable-equals { color: #7f8c8d; }
+.study-variable-desc { color: #2c3e50; font-size: 0.95em; }
+.study-variable-unit { color: #7f8c8d; font-size: 0.85em; font-style: italic; }
+.study-video-btn-container { text-align: center; margin: 25px 0; }
+.study-video-btn { background: linear-gradient(135deg, #e74c3c, #c0392b); padding: 18px 40px; font-size: 1.3em; }
+.study-video-btn:hover { background: linear-gradient(135deg, #c0392b, #a93226); }
+.study-video-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9998; background: #1a1a2e; display: none; flex-direction: column; }
+.study-video-screen.active { display: flex; }
+.study-video-topbar { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: linear-gradient(135deg, #4a90d9, #357abd); color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3); flex-wrap: wrap; }
+.study-video-title { flex: 1; text-align: center; font-weight: bold; font-size: 1.1em; }
+.study-video-back-btn { background: rgba(255,255,255,0.2); border: 2px solid white; color: white; padding: 10px 20px; border-radius: 12px; font-family: inherit; font-weight: bold; cursor: none !important; transition: all 0.3s ease; font-size: 1em; }
+.study-video-back-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
+.study-video-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; min-height: 0; }
+.study-video-iframe { width: 100%; max-width: 1200px; height: 100%; max-height: 700px; border: none; border-radius: 12px; background: #000; }
+</style>
+</head>
+<body>
+
+<div class="custom-cursor" id="cursor">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 2L4 18L8 14L12 22L15 20.5L11 13L17 13L4 2Z" fill="#4a90d9" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>
+</div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<div class="bg-animation" id="bgAnimation"></div>
+<button class="sound-toggle" id="soundToggle" title="Звук">🔇</button>
+<div class="notification" id="notification"></div>
+<div class="confetti-container" id="effectsContainer"></div>
+
+<!-- ЖИВОЙ ПЕРСОНАЖ -->
+<div class="companion-wrapper" id="companionWrapper">
+  <div class="companion-character" id="companionCharacter">
+    <div class="motivation-bubble" id="motivationBubble"></div>
+  </div>
+</div>
+
+<!-- ЭКРАН 1: Главный -->
+<div class="screen active" id="screen-main">
+  <div class="card slide-in">
+    <h1>🔬 Физическая лаборатория</h1>
+    <h2 style="color: var(--primary);">Смешариков</h2>
+    <p class="subtitle">Изучай физику вместе с любимыми героями!</p>
+    <div style="margin: 30px 0;">
+      <svg width="120" height="120" viewBox="0 0 120 120" style="animation: bounce 2s ease-in-out infinite;">
+        <ellipse cx="45" cy="22" rx="9" ry="24" fill="#5dade2"/><ellipse cx="75" cy="22" rx="9" ry="24" fill="#5dade2"/><ellipse cx="45" cy="22" rx="6" ry="19" fill="#85c1e9"/><ellipse cx="75" cy="22" rx="6" ry="19" fill="#85c1e9"/><circle cx="60" cy="68" r="42" fill="#5dade2"/><circle cx="46" cy="60" r="9" fill="white"/><circle cx="74" cy="60" r="9" fill="white"/><circle cx="48" cy="60" r="4.5" fill="#2c3e50"/><circle cx="76" cy="60" r="4.5" fill="#2c3e50"/><circle cx="49" cy="58" r="2" fill="white"/><circle cx="77" cy="58" r="2" fill="white"/><ellipse cx="60" cy="76" rx="7" ry="5" fill="#e74c3c"/><path d="M52 84 Q60 92 68 84" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="42" cy="74" r="6" fill="#f1948a" opacity="0.6"/><circle cx="82" cy="74" r="6" fill="#f1948a" opacity="0.6"/>
+      </svg>
+    </div>
+    <input type="text" class="name-input" id="playerName" placeholder="Введи своё имя..." maxlength="20">
+    <div style="margin-top: 25px;">
+      <button class="btn btn-primary" id="btnStart" onclick="goToCharacterSelect()">🚀 Начать приключение!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ЭКРАН 2: Выбор персонажа -->
+<div class="screen" id="screen-characters">
+  <div class="card">
+    <h2>🎭 Выбери своего помощника!</h2>
+    <p class="subtitle">Этот персонаж будет сопровождать тебя в путешествии</p>
+    <div class="characters-grid" id="charactersGrid"></div>
+    <button class="btn btn-success" id="btnConfirmCharacter" onclick="confirmCharacter()" style="margin-top: 20px;">✅ Выбрать и продолжить</button>
+    <button class="btn btn-back" onclick="goToMain()">← В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 3: Основное меню -->
+<div class="screen" id="screen-main-menu">
+  <div class="card">
+    <div class="player-info">
+      👋 Привет, <span id="displayName">Игрок</span>! Твой помощник: <span id="displayCharacter">Крош</span>
+    </div>
+    <div class="welcome-character" id="welcomeCharacter"></div>
+    <h2>🎮 Выбери режим игры</h2>
+    <div class="modes-grid">
+      <div class="mode-card" onclick="startStudyMode()" style="grid-column: 1 / -1; border: 3px solid #9b59b6;">
+        <div class="mode-icon">📚</div>
+        <div class="mode-title">Изучение темы</div>
+      </div>
+      <div class="mode-card" onclick="startTraining()">
+        <div class="mode-icon">🏋️</div>
+        <div class="mode-title">Тренировка</div>
+      </div>
+      <div class="mode-card" onclick="startTest()">
+        <div class="mode-icon">📝</div>
+        <div class="mode-title">Тест</div>
+      </div>
+      <div class="mode-card" onclick="showControlWorkMenu()">
+        <div class="mode-icon">📊</div>
+        <div class="mode-title">Контрольная работа</div>
+      </div>
+      <div class="mode-card" onclick="showLabWorks()">
+        <div class="mode-icon">🔬</div>
+        <div class="mode-title">Лабораторные работы</div>
+      </div>
+      <div class="mode-card" onclick="startOlympiad()" style="grid-column: 1 / -1;">
+        <div class="mode-icon">🏆</div>
+        <div class="mode-title">Олимпиадные задачи</div>
+      </div>
+      <div class="mode-card error-mode-card" onclick="showErrorWorkMenu()" style="grid-column: 1 / -1; border: 3px solid var(--danger);">
+        <div class="mode-icon">🔧</div>
+        <div class="mode-title">Работа над ошибками</div>
+        <span class="error-badge" id="errorBadge" style="display: none;">0</span>
+      </div>
+      <div class="mode-card" onclick="showStatistics()" style="grid-column: 1 / -1; border: 3px solid var(--primary);">
+        <div class="mode-icon">📈</div>
+        <div class="mode-title">Статистика</div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item">⭐ Решено: <span id="statSolved">0</span></div>
+      <div class="stat-item">🎯 Правильно: <span id="statCorrect">0</span></div>
+      <div class="stat-item">🏆 Баллы: <span id="statPoints">0</span></div>
+    </div>
+  </div>
+  <div class="back-button-container">
+    <button class="btn btn-back" onclick="goToMain()">🏠 В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 4: Выбор темы -->
+<div class="screen" id="screen-topic-select">
+  <div class="card">
+    <h2 id="topicSelectTitle">📚 Выбери тему</h2>
+    <p class="subtitle" id="topicSelectSubtitle"></p>
+    <div class="topics-grid" id="topicsGrid"></div>
+    <button class="btn btn-back" onclick="goBackFromTopics()">← Назад</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 5: Игровой процесс -->
+<div class="screen" id="screen-game">
+  <div class="game-container">
+    <div class="game-header">
+      <div class="game-info">📝 Задание: <span id="currentTaskNum">1</span> / <span id="totalTasks">5</span></div>
+      <div class="game-info">✅ Правильно: <span id="correctCount">0</span></div>
+      <div class="game-info">🏆 Баллы: <span id="gamePoints">0</span></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+    <div class="task-card" id="taskCard">
+      <div class="task-header">
+        <div class="task-number" id="taskNumber">1</div>
+        <div class="task-level" id="taskLevel">Уровень 1</div>
+      </div>
+      <div class="task-navigation" id="taskNavigation"></div>
+      <div class="task-question" id="taskQuestion"></div>
+      <div class="skip-finish-container">
+        <button class="btn btn-skip" id="btnSkip" onclick="skipTask()">⏭ Пропустить</button>
+        <button class="btn btn-finish" id="btnFinish" onclick="finishEarly()">🏁 Завершить</button>
+      </div>
+      <div id="taskContent"></div>
+      <div class="answer-section" id="answerSection">
+        <input type="text" class="answer-input" id="answerInput" placeholder="Введи ответ..." autocomplete="off">
+        <p style="margin-top: 10px; color: #7f8c8d; font-size: 0.9em;">💡 Вводи только число. Можно использовать точку или запятую для дробей.</p>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="solution-block" id="solutionBlock">
+        <h4>📖 Решение:</h4>
+        <div id="solutionContent"></div>
+      </div>
+      <div class="game-buttons" id="gameButtons">
+        <button class="btn btn-primary" id="btnCheck" onclick="checkAnswer()">✓ Проверить</button>
+        <button class="btn btn-secondary" id="btnShowSolution" onclick="showSolution()" style="display: none;">📖 Показать решение</button>
+        <button class="btn btn-success" id="btnNext" onclick="nextTask()" style="display: none;">→ Дальше</button>
+      </div>
+    </div>
+  </div>
+  <div class="back-button-container">
+    <button class="btn btn-back" onclick="confirmExit()">🏠 В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 6: Финальный -->
+<div class="screen" id="screen-final">
+  <div class="card final-screen">
+    <h2 id="finalTitle">🎉 Поздравляем!</h2>
+    <div class="final-score" id="finalScore">0%</div>
+    <div class="final-message" id="finalMessage"></div>
+    <div class="stats-bar">
+      <div class="stat-item" style="background: #d5f4e6; color: var(--success);">✅ Правильно: <span id="finalCorrect">0</span></div>
+      <div class="stat-item" style="background: #fadbd8; color: var(--danger);">❌ Ошибок: <span id="finalWrong">0</span></div>
+      <div class="stat-item" style="background: #d6eaf8; color: var(--primary);">🏆 Баллов: <span id="finalPoints">0</span></div>
+    </div>
+    <div style="margin-top: 30px;">
+      <button class="btn btn-primary" onclick="goToMainMenu()">🏠 В меню</button>
+      <button class="btn btn-secondary" onclick="restartCurrentMode()">🔄 Начать заново</button>
+    </div>
+  </div>
+</div>
+
+<!-- ЭКРАН 7: Меню контрольной работы -->
+<div class="screen" id="screen-control-menu">
+  <div class="card">
+    <h2>📊 Контрольная работа</h2>
+    <p class="subtitle">Выбери тип контрольной работы</p>
+    <div class="modes-grid">
+      <div class="mode-card" onclick="startControlWork('small')">
+        <div class="mode-icon">📋</div>
+        <div class="mode-title">Малая контрольная</div>
+        <p style="color: #7f8c8d; margin-top: 10px; font-size: 0.9em;">20 вопросов по выбранной теме</p>
+      </div>
+      <div class="mode-card" onclick="startControlWork('big')">
+        <div class="mode-icon">📚</div>
+        <div class="mode-title">Большая контрольная</div>
+        <p style="color: #7f8c8d; margin-top: 10px; font-size: 0.9em;">50 вопросов по всем темам</p>
+      </div>
+    </div>
+    <button class="btn btn-back" onclick="goToMainMenu()">← В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 8: Выбор лабораторной работы -->
+<div class="screen" id="screen-lab-select">
+  <div class="card">
+    <h2>🔬 Лабораторные работы</h2>
+    <p class="subtitle">Выбери лабораторную работу для выполнения</p>
+    <div class="lab-grid" id="labGrid"></div>
+    <p class="lab-note">💡 Лабораторные работы открываются в новой вкладке на весь экран. Убедись, что браузер разрешает всплывающие окна!</p>
+    <button class="btn btn-back" onclick="goToMainMenu()">← В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 9: Открытие лабораторной работы -->
+<div class="screen" id="screen-lab-open">
+  <div class="lab-open-card">
+    <div class="lab-open-emoji" id="labOpenEmoji">🔬</div>
+    <div class="lab-open-number" id="labOpenNumber">Лабораторная №1</div>
+    <div class="lab-open-title" id="labOpenTitle">Название работы</div>
+    <p class="lab-open-desc">Нажми кнопку ниже — лабораторная работа откроется в новой вкладке браузера во весь экран. После выполнения просто закрой вкладку и вернись сюда!</p>
+    <button class="lab-open-btn" onclick="launchLabWork()">🚀 Открыть лабораторную работу</button>
+    <br>
+    <button class="lab-open-btn-secondary" onclick="closeLabOpenScreen()">← Вернуться к списку</button>
+    <div class="lab-warning">⚠️ Если новая вкладка не открылась — разреши всплывающие окна для этого сайта в настройках браузера.</div>
+  </div>
+</div>
+
+<!-- ЭКРАН 10: Выбор уровня олимпиады -->
+<div class="screen" id="screen-olymp-level">
+  <div class="card">
+    <h2>🏆 Олимпиадные задачи</h2>
+    <p class="subtitle" id="olympTopicName">Выбери уровень сложности</p>
+    <div class="olymp-grid">
+      <div class="olymp-card olymp-bronze" onclick="selectOlympLevel('bronze')">
+        <div class="olymp-medal">🥉</div>
+        <div class="olymp-title">Бронзовый</div>
+        <div class="olymp-desc">Сложные задачи с несколькими шагами решения</div>
+      </div>
+      <div class="olymp-card olymp-silver" onclick="selectOlympLevel('silver')">
+        <div class="olymp-medal">🥈</div>
+        <div class="olymp-title">Серебряный</div>
+        <div class="olymp-desc">Задачи с подвохом, требующие глубокого анализа</div>
+      </div>
+      <div class="olymp-card olymp-gold" onclick="selectOlympLevel('gold')">
+        <div class="olymp-medal">🥇</div>
+        <div class="olymp-title">Золотой</div>
+        <div class="olymp-desc">Настоящие олимпиадные задачи высокого уровня</div>
+      </div>
+    </div>
+    <button class="btn btn-back" onclick="goBackFromOlympLevel()">← Назад к темам</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 11: Меню работы над ошибками -->
+<div class="screen" id="screen-error-menu">
+  <div class="card">
+    <h2>🔧 Работа над ошибками</h2>
+    <p class="subtitle">Повтори задания, в которых ты ошибся. Числа будут другими!</p>
+    <div class="error-topic-info" id="errorTopicInfo">
+      📊 У тебя <b id="errorTotalCount">0</b> ошибок для повторения
+    </div>
+    <div class="modes-grid">
+      <div class="mode-card" onclick="startErrorWork('training')">
+        <div class="mode-icon">🏋️</div>
+        <div class="mode-title">Тренировка</div>
+        <p style="color: #7f8c8d; margin-top: 10px; font-size: 0.9em;">Повторить задачи <span class="error-count-badge" id="errorTrainingCount">0</span></p>
+      </div>
+      <div class="mode-card" onclick="startErrorWork('test')">
+        <div class="mode-icon">📝</div>
+        <div class="mode-title">Тест</div>
+        <p style="color: #7f8c8d; margin-top: 10px; font-size: 0.9em;">Повторить вопросы <span class="error-count-badge" id="errorTestCount">0</span></p>
+      </div>
+      <div class="mode-card" onclick="startErrorWork('control')">
+        <div class="mode-icon">📊</div>
+        <div class="mode-title">Контрольная</div>
+        <p style="color: #7f8c8d; margin-top: 10px; font-size: 0.9em;">Все ошибки <span class="error-count-badge" id="errorControlCount">0</span></p>
+      </div>
+    </div>
+    <button class="btn btn-back" onclick="goToMainMenu()">← В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 12: Статистика -->
+<div class="screen" id="screen-statistics">
+  <div class="card stats-screen-card">
+    <h2>📈 Твоя статистика</h2>
+    <p class="subtitle" id="statsSubtitle">Прогресс по темам</p>
+    <div class="stats-overview" id="statsOverview"></div>
+    <div id="statsTopLists"></div>
+    <h3 class="stats-section-title">📊 Прогресс по темам</h3>
+    <div id="statsTopicsList"></div>
+    <div class="stats-legend">
+      <div class="stats-legend-item"><div class="stats-legend-color" style="background: var(--success);"></div>Отлично (≥75%)</div>
+      <div class="stats-legend-item"><div class="stats-legend-color" style="background: var(--secondary);"></div>Хорошо (50-74%)</div>
+      <div class="stats-legend-item"><div class="stats-legend-color" style="background: var(--danger);"></div>Нужно подтянуть (&lt;50%)</div>
+    </div>
+    <button class="btn btn-danger stats-reset-btn" onclick="resetStatistics()" style="font-size: 0.9em; padding: 10px 20px;">🗑️ Сбросить статистику</button>
+    <button class="btn btn-back" onclick="goToMainMenu()">← В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 13: Выбор раздела для изучения -->
+<div class="screen" id="screen-study-select">
+  <div class="card">
+    <h2>📚 Изучение темы</h2>
+    <p class="subtitle">Выбери раздел физики</p>
+    <div class="study-sections-grid" id="studySectionsGrid"></div>
+    <button class="btn btn-back" onclick="goToMainMenu()">← В меню</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 14: Выбор темы в разделе -->
+<div class="screen" id="screen-study-topics">
+  <div class="card">
+    <h2 id="studySectionTitle">📚 Темы раздела</h2>
+    <p class="subtitle" id="studySectionSubtitle"></p>
+    <div class="study-topics-list" id="studyTopicsList"></div>
+    <button class="btn btn-back" onclick="showStudySections()">← К разделам</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 15: Объяснение темы -->
+<div class="screen" id="screen-study-explanation">
+  <div class="card study-explanation-card" id="studyExplanationCard"></div>
+  <div class="back-button-container">
+    <button class="btn btn-back" onclick="goBackToStudyTopics()">← К темам</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 16: Видео -->
+<div class="study-video-screen" id="screen-study-video">
+  <div class="study-video-topbar">
+    <button class="study-video-back-btn" onclick="closeStudyVideo()">← Назад к объяснению</button>
+    <div class="study-video-title" id="studyVideoTitle">Видеоурок</div>
+    <div style="width: 120px;"></div>
+  </div>
+  <div class="study-video-container">
+    <iframe class="study-video-iframe" id="studyVideoIframe" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+const russianLetters = ['А', 'Б', 'В', 'Г'];
+
+const backgroundImages = [
+  'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1920&q=80',
+  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80',
+  'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80',
+  'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&q=80'
+];
+
+const motivationPhrases = [
+  "Ты справишься! 💪",
+  "Физика — это интересно! 🔬",
+  "Каждая ошибка — это урок! 📚",
+  "Ты умнее, чем думаешь! 🧠",
+  "Продолжай в том же духе! 🌟",
+  "Знание — сила! 💡",
+  "Ты на правильном пути! 🎯",
+  "Не сдавайся! 🏆",
+  "Учёба — это приключение! 🚀",
+  "Ты можешь всё! ✨",
+  "Каждый шаг приближает к цели! 🎯",
+  "Физика объясняет мир! 🌍",
+  "Ты — будущий учёный! 🔬",
+  "Ошибки помогают расти! 🌱",
+  "Верь в себя! 💫"
+];
+
+const characters = [
+  { id: 'krosh', name: 'Крош', color: '#5dade2', 
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <ellipse cx="45" cy="22" rx="9" ry="24" fill="#5dade2"/>
+      <ellipse cx="75" cy="22" rx="9" ry="24" fill="#5dade2"/>
+      <ellipse cx="45" cy="22" rx="6" ry="19" fill="#85c1e9"/>
+      <ellipse cx="75" cy="22" rx="6" ry="19" fill="#85c1e9"/>
+      <circle cx="60" cy="68" r="42" fill="#5dade2"/>
+      <g class="eye-blink" style="transform-origin: 46px 60px;">
+        <circle cx="46" cy="60" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="60" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="58" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 60px; animation-delay: 0.1s;">
+        <circle cx="74" cy="60" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="60" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="58" r="2" fill="white"/>
+      </g>
+      <ellipse class="mouth" cx="60" cy="76" rx="7" ry="5" fill="#e74c3c"/>
+      <path class="smile" d="M52 84 Q60 92 68 84" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M52 90 Q60 82 68 90" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round" style="display:none;"/>
+      <circle cx="42" cy="74" r="6" fill="#f1948a" opacity="0.6"/>
+      <circle cx="82" cy="74" r="6" fill="#f1948a" opacity="0.6"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 68 Q44 75 46 80" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 68 Q76 75 74 80" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>` 
+  },
+  { id: 'nyusha', name: 'Нюша', color: '#f1948a',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <circle cx="60" cy="68" r="42" fill="#f5b7b1"/>
+      <ellipse cx="42" cy="50" rx="12" ry="8" fill="#f1948a"/>
+      <ellipse cx="78" cy="50" rx="12" ry="8" fill="#f1948a"/>
+      <circle cx="42" cy="50" r="4" fill="#e74c3c"/>
+      <circle cx="78" cy="50" r="4" fill="#e74c3c"/>
+      <g class="eye-blink" style="transform-origin: 46px 62px;">
+        <circle cx="46" cy="62" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="62" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="60" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 62px; animation-delay: 0.1s;">
+        <circle cx="74" cy="62" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="62" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="60" r="2" fill="white"/>
+      </g>
+      <path class="smile" d="M52 78 Q60 86 68 78" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M52 84 Q60 76 68 84" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round" style="display:none;"/>
+      <circle cx="38" cy="74" r="6" fill="#f1948a" opacity="0.5"/>
+      <circle cx="82" cy="74" r="6" fill="#f1948a" opacity="0.5"/>
+      <path d="M55 30 Q60 20 65 30 Q70 25 72 32 Q68 35 60 35 Q52 35 48 32 Q50 25 55 30Z" fill="#e74c3c"/>
+      <circle cx="60" cy="25" r="4" fill="#f39c12"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 70 Q44 77 46 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 70 Q76 77 74 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  },
+  { id: 'yozhik', name: 'Ёжик', color: '#9b59b6',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <polygon points="60,15 70,30 85,25 78,40 95,45 82,55 92,70 75,68 72,85 60,75 48,85 45,68 28,70 38,55 25,45 42,40 35,25 50,30" fill="#8e44ad"/>
+      <circle cx="60" cy="70" r="38" fill="#9b59b6"/>
+      <g class="eye-blink" style="transform-origin: 46px 64px;">
+        <circle cx="46" cy="64" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="64" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="62" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 64px; animation-delay: 0.1s;">
+        <circle cx="74" cy="64" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="64" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="62" r="2" fill="white"/>
+      </g>
+      <ellipse class="mouth" cx="60" cy="78" rx="5" ry="4" fill="#2c3e50"/>
+      <path class="smile" d="M54 86 Q60 90 66 86" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M54 90 Q60 84 66 90" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" style="display:none;"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 72 Q44 79 46 84" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 72 Q76 79 74 84" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  },
+  { id: 'barash', name: 'Бараш', color: '#d7bde2',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <circle cx="42" cy="32" r="14" fill="#d7bde2"/>
+      <circle cx="42" cy="32" r="10" fill="#c39bd3"/>
+      <circle cx="78" cy="32" r="14" fill="#d7bde2"/>
+      <circle cx="78" cy="32" r="10" fill="#c39bd3"/>
+      <circle cx="60" cy="68" r="42" fill="#e8daef"/>
+      <g class="eye-blink" style="transform-origin: 46px 62px;">
+        <circle cx="46" cy="62" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="62" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="60" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 62px; animation-delay: 0.1s;">
+        <circle cx="74" cy="62" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="62" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="60" r="2" fill="white"/>
+      </g>
+      <ellipse class="mouth" cx="60" cy="78" rx="5" ry="4" fill="#2c3e50"/>
+      <path class="smile" d="M54 86 Q60 88 66 86" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M54 90 Q60 84 66 90" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" style="display:none;"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 70 Q44 77 46 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 70 Q76 77 74 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  },
+  { id: 'losyash', name: 'Лосяш', color: '#f39c12',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <path d="M40 35 Q35 15 45 10 Q50 15 48 25" stroke="#8b4513" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M35 15 Q30 8 35 5 Q40 8 38 12" stroke="#8b4513" stroke-width="4" fill="none"/>
+      <path d="M80 35 Q85 15 75 10 Q70 15 72 25" stroke="#8b4513" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M85 15 Q90 8 85 5 Q80 8 82 12" stroke="#8b4513" stroke-width="4" fill="none"/>
+      <circle cx="60" cy="68" r="42" fill="#f39c12"/>
+      <ellipse cx="60" cy="65" rx="12" ry="10" fill="#e67e22"/>
+      <g class="eye-blink" style="transform-origin: 46px 58px;">
+        <circle cx="46" cy="58" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="58" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="56" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 58px; animation-delay: 0.1s;">
+        <circle cx="74" cy="58" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="58" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="56" r="2" fill="white"/>
+      </g>
+      <ellipse class="mouth" cx="60" cy="72" rx="6" ry="4" fill="#8b4513"/>
+      <path class="smile" d="M52 82 Q60 88 68 82" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M52 88 Q60 80 68 88" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round" style="display:none;"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 66 Q44 73 46 78" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 66 Q76 73 74 78" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  },
+  { id: 'kopatych', name: 'Копатыч', color: '#e67e22',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <circle cx="42" cy="30" r="12" fill="#e67e22"/>
+      <circle cx="78" cy="30" r="12" fill="#e67e22"/>
+      <ellipse cx="60" cy="20" rx="22" ry="10" fill="#f1c40f"/>
+      <circle cx="60" cy="68" r="42" fill="#e67e22"/>
+      <g class="eye-blink" style="transform-origin: 46px 62px;">
+        <circle cx="46" cy="62" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="62" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="60" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 62px; animation-delay: 0.1s;">
+        <circle cx="74" cy="62" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="62" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="60" r="2" fill="white"/>
+      </g>
+      <ellipse cx="60" cy="78" rx="10" ry="7" fill="#d35400"/>
+      <circle cx="57" cy="77" r="2" fill="#2c3e50"/>
+      <circle cx="63" cy="77" r="2" fill="#2c3e50"/>
+      <path class="smile" d="M54 88 Q60 92 66 88" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M54 92 Q60 84 66 92" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round" style="display:none;"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 70 Q44 77 46 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 70 Q76 77 74 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  },
+  { id: 'pin', name: 'Пин', color: '#2c3e50',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <ellipse cx="60" cy="18" rx="20" ry="10" fill="#8b4513"/>
+      <rect x="45" y="15" width="30" height="8" rx="4" fill="#8b4513"/>
+      <circle cx="60" cy="68" r="42" fill="#2c3e50"/>
+      <ellipse cx="60" cy="75" rx="28" ry="22" fill="white"/>
+      <g class="eye-blink" style="transform-origin: 46px 58px;">
+        <circle cx="46" cy="58" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="58" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="56" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 58px; animation-delay: 0.1s;">
+        <circle cx="74" cy="58" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="58" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="56" r="2" fill="white"/>
+      </g>
+      <ellipse class="mouth" cx="60" cy="72" rx="8" ry="6" fill="#e74c3c"/>
+      <path class="smile" d="M52 82 Q60 86 68 82" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M52 86 Q60 80 68 86" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" style="display:none;"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 66 Q44 73 46 78" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 66 Q76 73 74 78" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  },
+  { id: 'karkarych', name: 'Кар-Карыч', color: '#2980b9',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <path d="M30 50 Q20 40 25 30 Q35 35 40 45" fill="#2980b9"/>
+      <path d="M90 50 Q100 40 95 30 Q85 35 80 45" fill="#2980b9"/>
+      <circle cx="60" cy="68" r="42" fill="#2980b9"/>
+      <ellipse cx="60" cy="75" rx="30" ry="20" fill="#f1948a"/>
+      <g class="eye-blink" style="transform-origin: 46px 58px;">
+        <circle cx="46" cy="58" r="9" fill="white"/>
+        <circle class="pupil" cx="48" cy="58" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="49" cy="56" r="2" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 58px; animation-delay: 0.1s;">
+        <circle cx="74" cy="58" r="9" fill="white"/>
+        <circle class="pupil" cx="76" cy="58" r="4.5" fill="#2c3e50"/>
+        <circle class="highlight" cx="77" cy="56" r="2" fill="white"/>
+      </g>
+      <path d="M50 72 L60 78 L70 72 L65 82 L55 82 Z" fill="#f39c12"/>
+      <path class="smile" d="M52 88 Q60 92 68 88" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M52 92 Q60 86 68 92" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" style="display:none;"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 66 Q44 73 46 78" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 66 Q76 73 74 78" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  },
+  { id: 'sovunya', name: 'Совунья', color: '#8e44ad',
+    svg: `<svg viewBox="0 0 120 120" class="companion-svg">
+      <polygon points="40,35 35,20 45,25" fill="#8e44ad"/>
+      <polygon points="80,35 85,20 75,25" fill="#8e44ad"/>
+      <circle cx="60" cy="22" r="8" fill="#e74c3c"/>
+      <circle cx="60" cy="68" r="42" fill="#8e44ad"/>
+      <g class="eye-blink" style="transform-origin: 46px 62px;">
+        <circle cx="46" cy="62" r="10" fill="white"/>
+        <circle class="pupil" cx="48" cy="62" r="5" fill="#f39c12"/>
+        <circle class="highlight" cx="49" cy="60" r="2.5" fill="white"/>
+      </g>
+      <g class="eye-blink" style="transform-origin: 74px 62px; animation-delay: 0.1s;">
+        <circle cx="74" cy="62" r="10" fill="white"/>
+        <circle class="pupil" cx="76" cy="62" r="5" fill="#f39c12"/>
+        <circle class="highlight" cx="77" cy="60" r="2.5" fill="white"/>
+      </g>
+      <polygon points="55,75 60,82 65,75" fill="#f39c12"/>
+      <path class="smile" d="M52 88 Q60 92 68 88" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="sad-mouth" d="M52 92 Q60 86 68 92" stroke="#2c3e50" stroke-width="2" fill="none" stroke-linecap="round" style="display:none;"/>
+      <g class="tears" style="display: none;">
+        <path d="M46 70 Q44 77 46 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+        <path d="M74 70 Q76 77 74 82" stroke="#4a90d9" stroke-width="2" fill="none"/>
+      </g>
+    </svg>`
+  }
+];
+
+const labWorks = [
+  { id: 1, title: 'Изучение устройства калориметра', icon: '🌡️', url: 'https://efizika.ru/html5/47/index.html' },
+  { id: 2, title: 'Изучение процесса теплообмена', icon: '🔥', url: 'https://efizika.ru/html5/33/index.html' },
+  { id: 3, title: 'Измерение удельной теплоёмкости вещества', icon: '⚗️', url: 'https://efizika.ru/html5/215/index.html' },
+  { id: 4, title: 'Наблюдение за охлаждением воды при её испарении и определение влажности воздуха', icon: '💨', url: 'https://efizika.ru/html5/28/index.html' },
+  { id: 5, title: 'Сборка электрической цепи и измерение силы тока в её различных участках', icon: '⚡', url: 'https://efizika.ru/html5/143/index.html' },
+  { id: 6, title: 'Измерение напряжения на различных участках электрической цепи', icon: '🔌', url: 'https://efizika.ru/html5/148/index.html' },
+  { id: 7, title: 'Измерение сопротивления проводника. Изучение принципа действия реостата', icon: '🔧', url: 'https://efizika.ru/html5/142/index.html' },
+  { id: 8, title: 'Изучение параллельного соединения проводников', icon: '🔗', url: 'https://efizika.ru/html5/192/index.html' },
+  { id: 9, title: 'Измерение мощности и работы тока в электрической лампе', icon: '💡', url: 'https://efizika.ru/html5/46/index.html' },
+  { id: 10, title: 'Изучение явления электромагнитной индукции', icon: '🧲', url: 'https://efizika.ru/html5/35/index.html' }
+];
+
+const topics = [
+  { id: 1, name: 'Количество теплоты. Удельная теплоёмкость', icon: '🔥' },
+  { id: 2, name: 'Смешивание жидкостей', icon: '💧' },
+  { id: 3, name: 'Теплота сгорания', icon: '⛽' },
+  { id: 4, name: 'Плавление и отвердевание', icon: '🧊' },
+  { id: 5, name: 'Получение общей энергии', icon: '⚡' },
+  { id: 6, name: 'Испарение и конденсация', icon: '💨' },
+  { id: 7, name: 'Тепловые двигатели. КПД', icon: '⚙️' },
+  { id: 8, name: 'Влажность воздуха', icon: '🌫️' }
+];
+
+const studySections = [
+  { id: 'thermal', name: 'Тепловые явления', icon: '🔥', color: 'section-thermal', topics: [
+    { id: 'heat_capacity', name: 'Количество теплоты. Удельная теплоёмкость', videoUrl: 'https://yandex.ru/video/preview/1426736942258842913', formula: 'Q = c · m · Δt', formulaLabel: 'Основная формула для расчёта количества теплоты при нагревании или охлаждении', variables: [{ letter: 'Q', desc: 'количество теплоты', unit: 'Дж' }, { letter: 'c', desc: 'удельная теплоёмкость вещества', unit: 'Дж/(кг·°C)' }, { letter: 'm', desc: 'масса тела', unit: 'кг' }, { letter: 'Δt', desc: 'изменение температуры (t₂ − t₁)', unit: '°C' }], terms: [{ name: 'Количество теплоты (Q)', desc: 'Энергия, которую тело получает или отдаёт при теплопередаче. Измеряется в джоулях (Дж).' }, { name: 'Удельная теплоёмкость (c)', desc: 'Физическая величина, показывающая, какое количество теплоты нужно, чтобы нагреть 1 кг вещества на 1°C. У воды c = 4200 Дж/(кг·°C).' }, { name: 'Нагревание', desc: 'Процесс повышения температуры тела. Тело ПОГЛОЩАЕТ теплоту (Q > 0).' }, { name: 'Охлаждение', desc: 'Процесс понижения температуры тела. Тело ОТДАЁТ теплоту (Q < 0).' }], explanation: 'Когда мы нагреваем тело, мы передаём ему энергию — количество теплоты Q. Чем больше масса тела и чем сильнее мы его нагреваем, тем больше теплоты нужно. У воды теплоёмкость большая (4200), у металлов — маленькая (например, у меди 385), поэтому металлы нагреваются быстрее воды.' },
+    { id: 'combustion', name: 'Теплота сгорания', videoUrl: 'https://yandex.ru/video/preview/478371332578026291', formula: 'Q = q · m', formulaLabel: 'Формула для расчёта теплоты, выделяющейся при сгорании топлива', variables: [{ letter: 'Q', desc: 'количество выделившейся теплоты', unit: 'Дж' }, { letter: 'q', desc: 'удельная теплота сгорания топлива', unit: 'Дж/кг' }, { letter: 'm', desc: 'масса сгоревшего топлива', unit: 'кг' }], terms: [{ name: 'Горение', desc: 'Химическая реакция окисления топлива, при которой химическая энергия превращается в тепловую.' }, { name: 'Удельная теплота сгорания (q)', desc: 'Количество теплоты, выделяющееся при полном сгорании 1 кг топлива.' }, { name: 'Топливо', desc: 'Вещество, способное гореть с выделением теплоты: дрова, уголь, бензин, газ, водород.' }], explanation: 'При сгорании топлива химическая энергия превращается в тепловую. Чем больше масса топлива и чем выше его удельная теплота сгорания, тем больше теплоты выделится. Водород — рекордсмен: q ≈ 1,4·10⁸ Дж/кг.' },
+    { id: 'melting', name: 'Плавление и отвердевание', videoUrl: 'https://yandex.ru/video/preview/9160549040650541686', formula: 'Q = λ · m', formulaLabel: 'Формула для расчёта теплоты плавления или отвердевания', variables: [{ letter: 'Q', desc: 'количество теплоты', unit: 'Дж' }, { letter: 'λ', desc: 'удельная теплота плавления', unit: 'Дж/кг' }, { letter: 'm', desc: 'масса вещества', unit: 'кг' }], terms: [{ name: 'Плавление', desc: 'Переход вещества из твёрдого кристаллического состояния в жидкое.' }, { name: 'Отвердевание', desc: 'Обратный процесс — переход из жидкого состояния в твёрдое.' }, { name: 'Удельная теплота плавления (λ)', desc: 'Количество теплоты, необходимое для плавления 1 кг вещества при температуре плавления. Для льда λ = 3,4·10⁵ Дж/кг.' }, { name: 'Температура плавления', desc: 'Температура, при которой вещество плавится. Во время плавления температура НЕ ИЗМЕНЯЕТСЯ.' }], explanation: 'При плавлении кристаллического вещества температура остаётся постоянной. Вся подводимая теплота идёт на разрушение кристаллической решётки.' },
+    { id: 'total_energy', name: 'Получение общей энергии', videoUrl: 'https://rutube.ru/video/da1981ee72a4fb841377592ada0231f6/', formula: 'Q = Q₁ + Q₂ + Q₃ + ...', formulaLabel: 'Общее количество теплоты равно сумме теплот всех процессов', variables: [{ letter: 'Q', desc: 'общее количество теплоты', unit: 'Дж' }, { letter: 'Q₁, Q₂, ...', desc: 'теплота каждого отдельного процесса', unit: 'Дж' }], terms: [{ name: 'Агрегатное состояние', desc: 'Физическое состояние вещества: твёрдое, жидкое или газообразное.' }, { name: 'Комбинированный процесс', desc: 'Процесс, включающий несколько этапов: нагрев, плавление, нагрев жидкости, испарение.' }], explanation: 'Когда вещество проходит через несколько процессов, нужно посчитать теплоту каждого этапа отдельно и сложить.' },
+    { id: 'evaporation', name: 'Испарение и конденсация', videoUrl: 'https://rutube.ru/video/0b225ddc3f554bd612cd06100e443d9e/', formula: 'Q = L · m', formulaLabel: 'Формула для расчёта теплоты испарения или конденсации', variables: [{ letter: 'Q', desc: 'количество теплоты', unit: 'Дж' }, { letter: 'L', desc: 'удельная теплота парообразования', unit: 'Дж/кг' }, { letter: 'm', desc: 'масса вещества', unit: 'кг' }], terms: [{ name: 'Испарение', desc: 'Переход вещества из жидкого состояния в газообразное.' }, { name: 'Конденсация', desc: 'Обратный процесс — переход из газообразного состояния в жидкое.' }, { name: 'Кипение', desc: 'Интенсивное испарение по всему объёму жидкости при определённой температуре.' }, { name: 'Удельная теплота парообразования (L)', desc: 'Количество теплоты для испарения 1 кг жидкости. Для воды L = 2,3·10⁶ Дж/кг.' }], explanation: 'При испарении жидкость охлаждается. Кипение — это испарение по всему объёму при постоянной температуре.' },
+    { id: 'heat_engine', name: 'Тепловые двигатели. КПД', videoUrl: 'https://yandex.ru/video/preview/10116671557531800667', formula: 'η = (A / Q₁) · 100%', formulaLabel: 'Формула КПД теплового двигателя', variables: [{ letter: 'η', desc: 'КПД', unit: '%' }, { letter: 'A', desc: 'полезная работа', unit: 'Дж' }, { letter: 'Q₁', desc: 'теплота от нагревателя', unit: 'Дж' }, { letter: 'Q₂', desc: 'теплота, отданная холодильнику', unit: 'Дж' }], terms: [{ name: 'Тепловой двигатель', desc: 'Устройство, превращающее тепловую энергию в механическую работу.' }, { name: 'КПД (η)', desc: 'Показывает, какая часть теплоты превратилась в работу. Всегда меньше 100%.' }, { name: 'Нагреватель', desc: 'Источник теплоты.' }, { name: 'Холодильник', desc: 'Тело, которому отдаётся часть теплоты.' }], explanation: 'Ни один двигатель не может иметь КПД 100% — часть теплоты обязательно отдаётся холодильнику.' },
+    { id: 'humidity', name: 'Влажность воздуха', videoUrl: 'https://yandex.ru/video/preview/14913383007455432660', formula: 'φ = (ρ / ρ₀) · 100%', formulaLabel: 'Формула относительной влажности воздуха', variables: [{ letter: 'φ', desc: 'относительная влажность', unit: '%' }, { letter: 'ρ', desc: 'абсолютная влажность', unit: 'г/м³' }, { letter: 'ρ₀', desc: 'плотность насыщенного пара', unit: 'г/м³' }], terms: [{ name: 'Абсолютная влажность', desc: 'Масса водяного пара в 1 м³ воздуха.' }, { name: 'Относительная влажность', desc: 'Отношение абсолютной влажности к плотности насыщенного пара в процентах.' }, { name: 'Насыщенный пар', desc: 'Пар в динамическом равновесии со своей жидкостью.' }, { name: 'Точка росы', desc: 'Температура, при которой начинается конденсация.' }], explanation: 'Комфортная влажность — 40-60%. При φ = 100% пар насыщенный.' },
+    { id: 'ice_engine', name: 'Двигатель внутреннего сгорания. Паровая турбина', videoUrl: 'https://yandex.ru/video/preview/3402802805495449363', formula: 'η = A / Q₁ · 100%', formulaLabel: 'КПД любого теплового двигателя', variables: [{ letter: 'η', desc: 'КПД', unit: '%' }, { letter: 'A', desc: 'полезная работа', unit: 'Дж' }, { letter: 'Q₁', desc: 'теплота от топлива', unit: 'Дж' }], terms: [{ name: 'ДВС', desc: 'Двигатель, в котором топливо сгорает внутри цилиндра.' }, { name: 'Паровая турбина', desc: 'Двигатель, где пар вращает лопасти турбины.' }], explanation: 'В ДВС топливо сгорает в цилиндре. В паровой турбине пар вращает турбину. КПД ДВС — 20-40%.' }
+  ]},
+  { id: 'electric', name: 'Электрические явления', icon: '⚡', color: 'section-electric', topics: [
+    { id: 'electrification', name: 'Электризация тел. Электрический заряд', videoUrl: 'https://rutube.ru/video/b2d41105964d75c48153ce22c9d37497/', formula: 'F = k · |q₁ · q₂| / r²', formulaLabel: 'Закон Кулона', variables: [{ letter: 'F', desc: 'сила взаимодействия', unit: 'Н' }, { letter: 'q₁, q₂', desc: 'заряды', unit: 'Кл' }, { letter: 'r', desc: 'расстояние', unit: 'м' }], terms: [{ name: 'Электризация', desc: 'Приобретение телом электрического заряда.' }, { name: 'Электрический заряд (q)', desc: 'Физическая величина, измеряется в кулонах (Кл).' }], explanation: 'Одноимённые заряды отталкиваются, разноимённые — притягиваются.' },
+    { id: 'atom_structure', name: 'Строение атомов', videoUrl: 'https://rutube.ru/video/b2d41105964d75c48153ce22c9d37497/', formula: 'q = N · e', formulaLabel: 'Заряд тела через число электронов', variables: [{ letter: 'q', desc: 'заряд тела', unit: 'Кл' }, { letter: 'N', desc: 'число электронов', unit: '—' }, { letter: 'e', desc: 'заряд электрона', unit: '1,6·10⁻¹⁹ Кл' }], terms: [{ name: 'Атом', desc: 'Состоит из ядра и электронов.' }, { name: 'Протон', desc: 'Положительно заряженная частица в ядре.' }, { name: 'Электрон', desc: 'Отрицательно заряженная частица.' }], explanation: 'В нейтральном атоме число протонов равно числу электронов.' },
+    { id: 'conductors', name: 'Проводники и диэлектрики', videoUrl: 'https://yandex.ru/video/preview/6607045694642215207', formula: '—', formulaLabel: 'Качественное разделение веществ', variables: [], terms: [{ name: 'Проводник', desc: 'Вещество со свободными зарядами (металлы, вода с солями).' }, { name: 'Диэлектрик', desc: 'Вещество без свободных зарядов (стекло, резина).' }], explanation: 'Главное отличие — наличие свободных зарядов.' },
+    { id: 'current_sources', name: 'Электрический ток. Источники тока', videoUrl: 'https://rutube.ru/video/6277c649d013fc20d54755fee80c097e/', formula: 'I = q / t', formulaLabel: 'Определение силы тока', variables: [{ letter: 'I', desc: 'сила тока', unit: 'А' }, { letter: 'q', desc: 'заряд', unit: 'Кл' }, { letter: 't', desc: 'время', unit: 'с' }], terms: [{ name: 'Электрический ток', desc: 'Упорядоченное движение заряженных частиц.' }, { name: 'Источник тока', desc: 'Устройство, создающее электрическое поле в цепи.' }], explanation: 'Для тока нужны свободные заряды и электрическое поле.' },
+    { id: 'circuit', name: 'Электрическая цепь и её составные части', videoUrl: 'https://rutube.ru/video/e95ac906a6220a82fa0890610169a653/', formula: '—', formulaLabel: 'Схема электрической цепи', variables: [], terms: [{ name: 'Электрическая цепь', desc: 'Совокупность устройств, по которым течёт ток.' }, { name: 'Источник', desc: 'Создаёт ток.' }, { name: 'Потребитель', desc: 'Потребляет энергию.' }, { name: 'Ключ', desc: 'Замыкает и размыкает цепь.' }], explanation: 'Любая цепь состоит из источника, потребителей, ключа и проводов.' },
+    { id: 'current_in_metals', name: 'Электрический ток в металлах', videoUrl: 'https://yandex.ru/video/preview/12178275788070832716', formula: 'I = q / t', formulaLabel: 'Ток в металлах — движение свободных электронов', variables: [{ letter: 'I', desc: 'сила тока', unit: 'А' }, { letter: 'q', desc: 'заряд', unit: 'Кл' }, { letter: 't', desc: 'время', unit: 'с' }], terms: [{ name: 'Свободные электроны', desc: 'Электроны, не связанные с атомами.' }], explanation: 'В металлах ток — направленное движение свободных электронов.' },
+    { id: 'current_voltage', name: 'Сила тока. Амперметр. Напряжение. Вольтметр', videoUrl: 'https://rutube.ru/video/f1bc103a7f6f75ded8b0e6808037f279/', formula: 'I = q / t, U = A / q', formulaLabel: 'Определения силы тока и напряжения', variables: [{ letter: 'I', desc: 'сила тока', unit: 'А' }, { letter: 'U', desc: 'напряжение', unit: 'В' }, { letter: 'q', desc: 'заряд', unit: 'Кл' }], terms: [{ name: 'Амперметр', desc: 'Прибор для измерения тока. Включается последовательно.' }, { name: 'Вольтметр', desc: 'Прибор для измерения напряжения. Включается параллельно.' }], explanation: 'Сила тока — заряд в секунду. Напряжение — работа по перемещению заряда.' },
+    { id: 'resistance', name: 'Электрическое сопротивление', videoUrl: 'https://rutube.ru/video/0b4c4981adaf76a96dd9965a3dd847f0/', formula: 'R = U / I', formulaLabel: 'Закон Ома — определение сопротивления', variables: [{ letter: 'R', desc: 'сопротивление', unit: 'Ом' }, { letter: 'U', desc: 'напряжение', unit: 'В' }, { letter: 'I', desc: 'сила тока', unit: 'А' }], terms: [{ name: 'Сопротивление (R)', desc: 'Свойство проводника препятствовать току.' }, { name: 'Реостат', desc: 'Прибор для изменения сопротивления.' }], explanation: 'Сопротивление зависит от материала, длины и сечения проводника.' },
+    { id: 'ohm_law', name: 'Закон Ома для участка цепи', videoUrl: 'https://rutube.ru/video/3bad209364bb30496352c81fd3b46b9f/', formula: 'I = U / R', formulaLabel: 'Закон Ома', variables: [{ letter: 'I', desc: 'сила тока', unit: 'А' }, { letter: 'U', desc: 'напряжение', unit: 'В' }, { letter: 'R', desc: 'сопротивление', unit: 'Ом' }], terms: [{ name: 'Закон Ома', desc: 'Ток прямо пропорционален напряжению и обратно пропорционален сопротивлению.' }], explanation: 'Если увеличить напряжение в 2 раза — ток увеличится в 2 раза.' },
+    { id: 'resistivity', name: 'Удельное сопротивление', videoUrl: 'https://rutube.ru/video/0b4c4981adaf76a96dd9965a3dd847f0/', formula: 'R = ρ · l / S', formulaLabel: 'Сопротивление через удельное сопротивление', variables: [{ letter: 'R', desc: 'сопротивление', unit: 'Ом' }, { letter: 'ρ', desc: 'удельное сопротивление', unit: 'Ом·мм²/м' }, { letter: 'l', desc: 'длина', unit: 'м' }, { letter: 'S', desc: 'площадь сечения', unit: 'мм²' }], terms: [{ name: 'Удельное сопротивление (ρ)', desc: 'Характеристика материала.' }], explanation: 'Чем длиннее и тоньше проводник — тем больше сопротивление.' },
+    { id: 'series_parallel', name: 'Последовательное и параллельное соединение', videoUrl: 'https://rutube.ru/video/afcebb5d91e21a423f84d3b6d4a3a683/', formula: 'Посл.: R = R₁ + R₂\nПаралл.: 1/R = 1/R₁ + 1/R₂', formulaLabel: 'Законы соединений', variables: [{ letter: 'R', desc: 'общее сопротивление', unit: 'Ом' }], terms: [{ name: 'Последовательное соединение', desc: 'Ток одинаков, напряжение складывается.' }, { name: 'Параллельное соединение', desc: 'Напряжение одинаково, ток складывается.' }], explanation: 'При последовательном — если один элемент ломается, вся цепь разрывается.' },
+    { id: 'work_power', name: 'Работа и мощность электрического тока', videoUrl: 'https://rutube.ru/video/f3c462f2c479596924246bc7dc3209bc/', formula: 'A = U · I · t, P = U · I', formulaLabel: 'Формулы работы и мощности', variables: [{ letter: 'A', desc: 'работа', unit: 'Дж' }, { letter: 'P', desc: 'мощность', unit: 'Вт' }, { letter: 'U', desc: 'напряжение', unit: 'В' }, { letter: 'I', desc: 'сила тока', unit: 'А' }, { letter: 't', desc: 'время', unit: 'с' }], terms: [{ name: 'Работа тока', desc: 'Энергия, превращённая током.' }, { name: 'Мощность', desc: 'Работа в единицу времени.' }], explanation: 'Мощность показывает, сколько энергии потребляется в секунду.' },
+    { id: 'lamp_heater', name: 'Лампа накаливания. Нагревательные приборы', videoUrl: 'https://yandex.ru/video/preview/2389378613064176239', formula: 'Q = I² · R · t', formulaLabel: 'Закон Джоуля–Ленца', variables: [{ letter: 'Q', desc: 'теплота', unit: 'Дж' }, { letter: 'I', desc: 'ток', unit: 'А' }, { letter: 'R', desc: 'сопротивление', unit: 'Ом' }, { letter: 't', desc: 'время', unit: 'с' }], terms: [{ name: 'Лампа накаливания', desc: 'Нить нагревается и светится. КПД ~5%.' }, { name: 'Закон Джоуля–Ленца', desc: 'Q = I²Rt.' }], explanation: 'При прохождении тока проводник нагревается.' },
+    { id: 'short_circuit', name: 'Короткое замыкание. Предохранители', videoUrl: 'https://yandex.ru/video/preview/10243489194723878186', formula: 'I = U / R (при R → 0, I → ∞)', formulaLabel: 'При КЗ ток очень велик', variables: [{ letter: 'I', desc: 'ток', unit: 'А' }, { letter: 'U', desc: 'напряжение', unit: 'В' }, { letter: 'R', desc: 'сопротивление', unit: 'Ом' }], terms: [{ name: 'Короткое замыкание', desc: 'Соединение с очень малым сопротивлением. Ток резко возрастает.' }, { name: 'Предохранитель', desc: 'Защита цепи от перегрузки.' }], explanation: 'При КЗ ток становится очень большим, провода могут загореться.' }
+  ]},
+  { id: 'magnetic', name: 'Магнитные явления', icon: '🧲', color: 'section-magnetic', topics: [
+    { id: 'magnetic_field', name: 'Магнитное поле. Магнитные линии', videoUrl: 'https://yandex.ru/video/preview/16636964007606934666', formula: '—', formulaLabel: 'Магнитное поле', variables: [], terms: [{ name: 'Магнитное поле', desc: 'Силовое поле, действующее на движущиеся заряды.' }, { name: 'Магнитные линии', desc: 'Выходят из N, входят в S.' }], explanation: 'Магнитное поле создаётся движущимися зарядами и магнитами.' },
+    { id: 'electromagnet', name: 'Магнитное поле катушки. Электромагниты', videoUrl: 'https://yandex.ru/video/preview/1834000124678624030', formula: '—', formulaLabel: 'Катушка с током как магнит', variables: [], terms: [{ name: 'Соленоид', desc: 'Катушка с током.' }, { name: 'Электромагнит', desc: 'Катушка с железным сердечником.' }], explanation: 'Катушка с током ведёт себя как магнит.' },
+    { id: 'permanent_magnets', name: 'Постоянные магниты', videoUrl: 'https://yandex.ru/video/preview/2496335979602400783', formula: '—', formulaLabel: 'Постоянные магниты', variables: [], terms: [{ name: 'Постоянный магнит', desc: 'Тело, сохраняющее намагниченность.' }], explanation: 'Земля — большой магнит.' },
+    { id: 'motor', name: 'Действие магнитного поля на проводник. Электродвигатель', videoUrl: 'https://yandex.ru/video/preview/13732916940579979501', formula: 'F = B · I · l · sin α', formulaLabel: 'Сила Ампера', variables: [{ letter: 'F', desc: 'сила Ампера', unit: 'Н' }, { letter: 'B', desc: 'индукция поля', unit: 'Тл' }, { letter: 'I', desc: 'ток', unit: 'А' }, { letter: 'l', desc: 'длина проводника', unit: 'м' }], terms: [{ name: 'Сила Ампера', desc: 'Сила, действующая на проводник с током в магнитном поле.' }, { name: 'Электродвигатель', desc: 'Превращает электрическую энергию в механическую.' }], explanation: 'На проводник с током в магнитном поле действует сила Ампера.' }
+  ]},
+  { id: 'light', name: 'Световые явления', icon: '💡', color: 'section-light', topics: [
+    { id: 'reflection', name: 'Отражение света. Законы отражения', videoUrl: 'https://yandex.ru/video/preview/14479494940002878867', formula: 'α = β', formulaLabel: 'Закон отражения', variables: [{ letter: 'α', desc: 'угол падения', unit: '°' }, { letter: 'β', desc: 'угол отражения', unit: '°' }], terms: [{ name: 'Падающий луч', desc: 'Луч, падающий на поверхность.' }, { name: 'Отражённый луч', desc: 'Луч, отражённый от поверхности.' }], explanation: 'Угол падения равен углу отражения.' },
+    { id: 'refraction', name: 'Преломление света', videoUrl: 'https://yandex.ru/video/preview/14562653967017746973', formula: 'n = sin α / sin γ', formulaLabel: 'Закон преломления', variables: [{ letter: 'n', desc: 'показатель преломления', unit: '—' }, { letter: 'α', desc: 'угол падения', unit: '°' }, { letter: 'γ', desc: 'угол преломления', unit: '°' }], terms: [{ name: 'Преломление', desc: 'Изменение направления луча при переходе между средами.' }], explanation: 'При переходе в более плотную среду луч приближается к нормали.' },
+    { id: 'lens', name: 'Линзы. Оптическая сила линзы', videoUrl: 'https://yandex.ru/video/preview/2294538831861898677', formula: 'D = 1 / F', formulaLabel: 'Оптическая сила линзы', variables: [{ letter: 'D', desc: 'оптическая сила', unit: 'дптр' }, { letter: 'F', desc: 'фокусное расстояние', unit: 'м' }], terms: [{ name: 'Собирающая линза', desc: 'Собирает лучи в фокус. D > 0.' }, { name: 'Рассеивающая линза', desc: 'Рассеивает лучи. D < 0.' }], explanation: 'Чем короче фокусное расстояние, тем сильнее линза.' },
+    { id: 'lens_image', name: 'Построение изображений в линзах', videoUrl: 'https://yandex.ru/video/preview/3277308477376434034', formula: '1/F = 1/d + 1/f', formulaLabel: 'Формула тонкой линзы', variables: [{ letter: 'F', desc: 'фокусное расстояние', unit: 'м' }, { letter: 'd', desc: 'расстояние до предмета', unit: 'м' }, { letter: 'f', desc: 'расстояние до изображения', unit: 'м' }], terms: [{ name: 'Действительное изображение', desc: 'Образовано пересекающимися лучами.' }, { name: 'Мнимое изображение', desc: 'Образовано продолжениями лучей.' }], explanation: 'Для построения достаточно двух лучей.' },
+    { id: 'eye_vision', name: 'Глаз и зрение. Близорукость и дальнозоркость', videoUrl: 'https://yandex.ru/video/preview/9591712115983554832', formula: 'D = 1/F', formulaLabel: 'Оптическая сила очков', variables: [{ letter: 'D', desc: 'оптическая сила', unit: 'дптр' }, { letter: 'F', desc: 'фокусное расстояние', unit: 'м' }], terms: [{ name: 'Хрусталик', desc: 'Естественная линза глаза.' }, { name: 'Близорукость', desc: 'Изображение перед сетчаткой. Корректируется рассеивающей линзой.' }, { name: 'Дальнозоркость', desc: 'Изображение за сетчаткой. Корректируется собирающей линзой.' }], explanation: 'Глаз — оптическая система. Хрусталик фокусирует свет на сетчатке.' }
+  ]}
+];
+
+const trainingTasks = {
+  1: [
+    { level: 1, question: 'Какое количество теплоты нужно сообщить железной детали массой 2 кг, чтобы нагреть её от 20°C до 120°C?', dano: 'm = 2 кг, t₁ = 20°C, t₂ = 120°C, c = 460 Дж/(кг·°C)', naiti: 'Q - ?', answer: 92000, tolerance: 1000, solution: 'Q = c·m·Δt\n\nΔt = 120 - 20 = 100°C\n\nQ = 460 · 2 · 100 = 92000 Дж\n\nОтвет: 92000 Дж', formula: 'Q = c · m · Δt' },
+    { level: 1, question: 'Какое количество теплоты выделит медная деталь массой 500 г при охлаждении от 100°C до 20°C?', dano: 'm = 0.5 кг, t₁ = 100°C, t₂ = 20°C, c = 385 Дж/(кг·°C)', naiti: 'Q - ?', answer: 15400, tolerance: 500, solution: 'Q = c·m·Δt = 385 · 0.5 · 80 = 15400 Дж\n\nОтвет: 15400 Дж', formula: 'Q = c · m · Δt' },
+    { level: 2, question: 'Воду массой 2 кг нагрели от 15°C до 65°C. Какое количество теплоты потребовалось?', dano: 'm = 2 кг, t₁ = 15°C, t₂ = 65°C, c = 4200 Дж/(кг·°C)', naiti: 'Q - ?', answer: 420000, tolerance: 5000, solution: 'Q = 4200 · 2 · 50 = 420000 Дж\n\nОтвет: 420000 Дж', formula: 'Q = c · m · Δt' },
+    { level: 3, question: 'Алюминиевую деталь массой 800 г нагрели на 75°C. Какое количество теплоты было затрачено?', dano: 'm = 0.8 кг, Δt = 75°C, c = 920 Дж/(кг·°C)', naiti: 'Q - ?', answer: 55200, tolerance: 1000, solution: 'Q = 920 · 0.8 · 75 = 55200 Дж\n\nОтвет: 55200 Дж', formula: 'Q = c · m · Δt' },
+    { level: 4, question: 'Стальную деталь массой 3 кг нагрели от 25°C до 225°C. Найдите количество теплоты в кДж.', dano: 'm = 3 кг, t₁ = 25°C, t₂ = 225°C, c = 500 Дж/(кг·°C)', naiti: 'Q (в кДж) - ?', answer: 300, tolerance: 5, solution: 'Q = 500 · 3 · 200 = 300000 Дж = 300 кДж\n\nОтвет: 300 кДж', formula: 'Q = c · m · Δt' }
+  ],
+  2: [
+    { level: 1, question: 'Смешали 2 кг воды при 20°C и 3 кг воды при 70°C. Какая установится температура смеси?', dano: 'm₁ = 2 кг, t₁ = 20°C, m₂ = 3 кг, t₂ = 70°C', naiti: 't - ?', answer: 50, tolerance: 1, solution: '2·(t-20) = 3·(70-t)\n5t = 250\nt = 50°C\n\nОтвет: 50°C', formula: 'm₁·(t - t₁) = m₂·(t₂ - t)' },
+    { level: 1, question: 'Смешали 1 кг воды при 10°C и 4 кг воды при 60°C. Найдите температуру смеси.', dano: 'm₁ = 1 кг, t₁ = 10°C, m₂ = 4 кг, t₂ = 60°C', naiti: 't - ?', answer: 50, tolerance: 1, solution: '1·(t-10) = 4·(60-t)\n5t = 250\nt = 50°C\n\nОтвет: 50°C', formula: 'm₁·(t - t₁) = m₂·(t₂ - t)' },
+    { level: 2, question: 'В 5 кг воды при 80°C добавили холодную воду при 10°C. Температура смеси стала 50°C. Какова масса добавленной воды?', dano: 'm₁ = 5 кг, t₁ = 80°C, t₂ = 10°C, t = 50°C', naiti: 'm₂ - ?', answer: 3.75, tolerance: 0.5, solution: '5·(80-50) = m₂·(50-10)\n150 = 40·m₂\nm₂ = 3.75 кг\n\nОтвет: 3.75 кг', formula: 'm₁·(t₁ - t) = m₂·(t - t₂)' },
+    { level: 3, question: 'Смешали 3 кг воды при 90°C и 2 кг воды при 15°C. Найдите температуру смеси.', dano: 'm₁ = 3 кг, t₁ = 90°C, m₂ = 2 кг, t₂ = 15°C', naiti: 't - ?', answer: 60, tolerance: 1, solution: '3·(t-90) + 2·(t-15) = 0\n5t = 300\nt = 60°C\n\nОтвет: 60°C', formula: 'm₁·(t - t₁) + m₂·(t - t₂) = 0' },
+    { level: 4, question: 'В сосуд с 10 кг воды при 15°C влили горячую воду при 85°C. Температура стала 35°C. Найдите массу горячей воды.', dano: 'm₁ = 10 кг, t₁ = 15°C, t₂ = 85°C, t = 35°C', naiti: 'm₂ - ?', answer: 4, tolerance: 0.3, solution: '10·(35-15) = m₂·(85-35)\n200 = 50·m₂\nm₂ = 4 кг\n\nОтвет: 4 кг', formula: 'm₁·(t - t₁) = m₂·(t₂ - t)' }
+  ],
+  3: [
+    { level: 1, question: 'Какое количество теплоты выделится при полном сгорании 2 кг древесного угля?', dano: 'm = 2 кг, q = 3.4·10⁷ Дж/кг', naiti: 'Q - ?', answer: 68000000, tolerance: 1000000, solution: 'Q = 3.4·10⁷ · 2 = 6.8·10⁷ Дж = 68000000 Дж\n\nОтвет: 68000000 Дж', formula: 'Q = q · m' },
+    { level: 1, question: 'Сколько теплоты выделится при сгорании 5 кг бензина?', dano: 'm = 5 кг, q = 4.6·10⁷ Дж/кг', naiti: 'Q - ?', answer: 230000000, tolerance: 5000000, solution: 'Q = 4.6·10⁷ · 5 = 2.3·10⁸ Дж\n\nОтвет: 230000000 Дж', formula: 'Q = q · m' },
+    { level: 2, question: 'При сгорании топлива выделилось 1.5·10⁸ Дж теплоты. Какова масса сгоревшего керосина?', dano: 'Q = 1.5·10⁸ Дж, q = 4.6·10⁷ Дж/кг', naiti: 'm - ?', answer: 3.26, tolerance: 0.1, solution: 'm = Q/q = 1.5·10⁸/4.6·10⁷ ≈ 3.26 кг\n\nОтвет: 3.26 кг', formula: 'm = Q / q' },
+    { level: 3, question: 'Какое количество теплоты выделится при полном сгорании 0.5 кг спирта?', dano: 'm = 0.5 кг, q = 2.7·10⁷ Дж/кг', naiti: 'Q - ?', answer: 13500000, tolerance: 500000, solution: 'Q = 2.7·10⁷ · 0.5 = 1.35·10⁷ Дж\n\nОтвет: 13500000 Дж', formula: 'Q = q · m' },
+    { level: 4, question: 'Сколько кг дров нужно сжечь, чтобы получить 5.1·10⁷ Дж теплоты?', dano: 'Q = 5.1·10⁷ Дж, q = 1.0·10⁷ Дж/кг', naiti: 'm - ?', answer: 5.1, tolerance: 0.2, solution: 'm = 5.1·10⁷/1.0·10⁷ = 5.1 кг\n\nОтвет: 5.1 кг', formula: 'm = Q / q' }
+  ],
+  4: [
+    { level: 1, question: 'Какое количество теплоты нужно для плавления 3 кг льда при 0°C?', dano: 'm = 3 кг, λ = 3.4·10⁵ Дж/кг', naiti: 'Q - ?', answer: 1020000, tolerance: 50000, solution: 'Q = 3.4·10⁵ · 3 = 1020000 Дж\n\nОтвет: 1020000 Дж', formula: 'Q = λ · m' },
+    { level: 1, question: 'Сколько теплоты выделится при отвердевании 2 кг воды при 0°C?', dano: 'm = 2 кг, λ = 3.4·10⁵ Дж/кг', naiti: 'Q - ?', answer: 680000, tolerance: 30000, solution: 'Q = 3.4·10⁵ · 2 = 680000 Дж\n\nОтвет: 680000 Дж', formula: 'Q = λ · m' },
+    { level: 2, question: 'Для плавления куска свинца потребовалось 2.5·10⁵ Дж. Какова масса свинца?', dano: 'Q = 2.5·10⁵ Дж, λ = 2.5·10⁴ Дж/кг', naiti: 'm - ?', answer: 10, tolerance: 0.5, solution: 'm = Q/λ = 2.5·10⁵/2.5·10⁴ = 10 кг\n\nОтвет: 10 кг', formula: 'm = Q / λ' },
+    { level: 3, question: 'Какое количество теплоты нужно для плавления 500 г алюминия?', dano: 'm = 0.5 кг, λ = 3.9·10⁵ Дж/кг', naiti: 'Q - ?', answer: 195000, tolerance: 10000, solution: 'Q = 3.9·10⁵ · 0.5 = 195000 Дж\n\nОтвет: 195000 Дж', formula: 'Q = λ · m' },
+    { level: 4, question: 'Лёд массой 4 кг при -10°C превратили в воду при 0°C. Найдите общее количество теплоты.', dano: 'm = 4 кг, t = -10°C, c_льда = 2100, λ = 3.4·10⁵', naiti: 'Q - ?', answer: 1444000, tolerance: 50000, solution: 'Q₁ = 2100·4·10 = 84000 Дж\nQ₂ = 3.4·10⁵·4 = 1360000 Дж\nQ = 1444000 Дж\n\nОтвет: 1444000 Дж', formula: 'Q = c·m·Δt + λ·m' }
+  ],
+  5: [
+    { level: 1, question: 'Лёд массой 2 кг при 0°C превратили в воду при 20°C. Найдите общее количество теплоты.', dano: 'm = 2 кг, λ = 3.4·10⁵, c = 4200, Δt = 20°C', naiti: 'Q - ?', answer: 848000, tolerance: 30000, solution: 'Q₁ = 3.4·10⁵·2 = 680000 Дж\nQ₂ = 4200·2·20 = 168000 Дж\nQ = 848000 Дж\n\nОтвет: 848000 Дж', formula: 'Q = λ·m + c·m·Δt' },
+    { level: 1, question: 'Воду массой 1 кг нагрели от 20°C до 100°C и испарили. Найдите общее количество теплоты.', dano: 'm = 1 кг, c = 4200, Δt = 80°C, L = 2.3·10⁶', naiti: 'Q - ?', answer: 2636000, tolerance: 100000, solution: 'Q₁ = 4200·1·80 = 336000 Дж\nQ₂ = 2.3·10⁶·1 = 2300000 Дж\nQ = 2636000 Дж\n\nОтвет: 2636000 Дж', formula: 'Q = c·m·Δt + L·m' },
+    { level: 2, question: 'Лёд массой 500 г при -20°C превратили в пар при 100°C. Найдите Q.', dano: 'm = 0.5 кг, c_льда = 2100, c_воды = 4200, λ = 3.4·10⁵, L = 2.3·10⁶', naiti: 'Q - ?', answer: 1551000, tolerance: 50000, solution: 'Q₁ = 2100·0.5·20 = 21000\nQ₂ = 3.4·10⁵·0.5 = 170000\nQ₃ = 4200·0.5·100 = 210000\nQ₄ = 2.3·10⁶·0.5 = 1150000\nQ = 1551000 Дж\n\nОтвет: 1551000 Дж', formula: 'Q = c_льда·m·Δt + λ·m + c_воды·m·Δt + L·m' },
+    { level: 3, question: 'Какое количество теплоты нужно для нагрева и плавления 3 кг свинца от 27°C до 327°C?', dano: 'm = 3 кг, c = 140, λ = 2.5·10⁴, Δt = 300°C', naiti: 'Q - ?', answer: 201000, tolerance: 10000, solution: 'Q₁ = 140·3·300 = 126000 Дж\nQ₂ = 2.5·10⁴·3 = 75000 Дж\nQ = 201000 Дж\n\nОтвет: 201000 Дж', formula: 'Q = c·m·Δt + λ·m' },
+    { level: 4, question: 'Воду массой 2 кг нагрели от 10°C до кипения и испарили половину. Найдите Q.', dano: 'm = 2 кг, c = 4200, Δt = 90°C, L = 2.3·10⁶, m_исп = 1 кг', naiti: 'Q - ?', answer: 3056000, tolerance: 100000, solution: 'Q₁ = 4200·2·90 = 756000 Дж\nQ₂ = 2.3·10⁶·1 = 2300000 Дж\nQ = 3056000 Дж\n\nОтвет: 3056000 Дж', formula: 'Q = c·m·Δt + L·m_исп' }
+  ],
+  6: [
+    { level: 1, question: 'Какое количество теплоты нужно для испарения 2 кг воды при 100°C?', dano: 'm = 2 кг, L = 2.3·10⁶ Дж/кг', naiti: 'Q - ?', answer: 4600000, tolerance: 200000, solution: 'Q = 2.3·10⁶·2 = 4.6·10⁶ Дж\n\nОтвет: 4600000 Дж', formula: 'Q = L · m' },
+    { level: 1, question: 'Сколько теплоты выделится при конденсации 3 кг пара при 100°C?', dano: 'm = 3 кг, L = 2.3·10⁶ Дж/кг', naiti: 'Q - ?', answer: 6900000, tolerance: 300000, solution: 'Q = 2.3·10⁶·3 = 6.9·10⁶ Дж\n\nОтвет: 6900000 Дж', formula: 'Q = L · m' },
+    { level: 2, question: 'При конденсации пара выделилось 1.15·10⁷ Дж. Какова масса пара?', dano: 'Q = 1.15·10⁷ Дж, L = 2.3·10⁶ Дж/кг', naiti: 'm - ?', answer: 5, tolerance: 0.3, solution: 'm = Q/L = 1.15·10⁷/2.3·10⁶ = 5 кг\n\nОтвет: 5 кг', formula: 'm = Q / L' },
+    { level: 3, question: 'Какое количество теплоты нужно для испарения 500 г спирта?', dano: 'm = 0.5 кг, L = 9·10⁵ Дж/кг', naiti: 'Q - ?', answer: 450000, tolerance: 20000, solution: 'Q = 9·10⁵·0.5 = 450000 Дж\n\nОтвет: 450000 Дж', formula: 'Q = L · m' },
+    { level: 4, question: 'Воду массой 1.5 кг нагрели от 20°C до 100°C и полностью испарили. Найдите Q.', dano: 'm = 1.5 кг, c = 4200, Δt = 80°C, L = 2.3·10⁶', naiti: 'Q - ?', answer: 3954000, tolerance: 150000, solution: 'Q₁ = 4200·1.5·80 = 504000 Дж\nQ₂ = 2.3·10⁶·1.5 = 3450000 Дж\nQ = 3954000 Дж\n\nОтвет: 3954000 Дж', formula: 'Q = c·m·Δt + L·m' }
+  ],
+  7: [
+    { level: 1, question: 'Тепловой двигатель получил 1000 Дж и совершил работу 300 Дж. Найдите КПД.', dano: 'Q₁ = 1000 Дж, A = 300 Дж', naiti: 'η (%) - ?', answer: 30, tolerance: 1, solution: 'η = 300/1000·100% = 30%\n\nОтвет: 30%', formula: 'η = (A / Q₁) · 100%' },
+    { level: 1, question: 'Двигатель совершил работу 500 Дж, получив 2000 Дж. Чему равен КПД?', dano: 'A = 500 Дж, Q₁ = 2000 Дж', naiti: 'η (%) - ?', answer: 25, tolerance: 1, solution: 'η = 500/2000·100% = 25%\n\nОтвет: 25%', formula: 'η = (A / Q₁) · 100%' },
+    { level: 2, question: 'КПД двигателя 40%. Какую работу совершит двигатель, получив 5000 Дж?', dano: 'η = 40%, Q₁ = 5000 Дж', naiti: 'A - ?', answer: 2000, tolerance: 100, solution: 'A = 0.4·5000 = 2000 Дж\n\nОтвет: 2000 Дж', formula: 'A = η · Q₁' },
+    { level: 3, question: 'Двигатель с КПД 35% совершил работу 700 Дж. Какое количество теплоты он получил?', dano: 'η = 35%, A = 700 Дж', naiti: 'Q₁ - ?', answer: 2000, tolerance: 100, solution: 'Q₁ = 700/0.35 = 2000 Дж\n\nОтвет: 2000 Дж', formula: 'Q₁ = A / η' },
+    { level: 4, question: 'Двигатель получил 8000 Дж и отдал 5600 Дж. Найдите КПД.', dano: 'Q₁ = 8000 Дж, Q₂ = 5600 Дж', naiti: 'η (%) - ?', answer: 30, tolerance: 1, solution: 'A = 8000-5600 = 2400 Дж\nη = 2400/8000·100% = 30%\n\nОтвет: 30%', formula: 'η = ((Q₁ - Q₂) / Q₁) · 100%' }
+  ],
+  8: [
+    { level: 1, question: 'Абсолютная влажность 15 г/м³, плотность насыщенного пара 30 г/м³. Найдите относительную влажность.', dano: 'ρ = 15 г/м³, ρ₀ = 30 г/м³', naiti: 'φ (%) - ?', answer: 50, tolerance: 1, solution: 'φ = 15/30·100% = 50%\n\nОтвет: 50%', formula: 'φ = (ρ / ρ₀) · 100%' },
+    { level: 1, question: 'Относительная влажность 60%, плотность насыщенного пара 20 г/м³. Найдите абсолютную влажность.', dano: 'φ = 60%, ρ₀ = 20 г/м³', naiti: 'ρ - ?', answer: 12, tolerance: 0.5, solution: 'ρ = 60·20/100 = 12 г/м³\n\nОтвет: 12 г/м³', formula: 'ρ = φ · ρ₀ / 100%' },
+    { level: 2, question: 'Давление водяного пара 1200 Па, давление насыщенного пара 2400 Па. Найдите относительную влажность.', dano: 'p = 1200 Па, p₀ = 2400 Па', naiti: 'φ (%) - ?', answer: 50, tolerance: 1, solution: 'φ = 1200/2400·100% = 50%\n\nОтвет: 50%', formula: 'φ = (p / p₀) · 100%' },
+    { level: 3, question: 'При 20°C абсолютная влажность 17 г/м³, плотность насыщенного пара 17.3 г/м³. Найдите φ.', dano: 'ρ = 17 г/м³, ρ₀ = 17.3 г/м³', naiti: 'φ (%) - ?', answer: 98, tolerance: 2, solution: 'φ = 17/17.3·100% ≈ 98%\n\nОтвет: 98%', formula: 'φ = (ρ / ρ₀) · 100%' },
+    { level: 4, question: 'Относительная влажность 75%, давление насыщенного пара 3000 Па. Найдите давление водяного пара.', dano: 'φ = 75%, p₀ = 3000 Па', naiti: 'p - ?', answer: 2250, tolerance: 50, solution: 'p = 75·3000/100 = 2250 Па\n\nОтвет: 2250 Па', formula: 'p = φ · p₀ / 100%' }
+  ]
+};
+
+const testQuestions = {
+  1: [
+    { question: 'Что такое удельная теплоёмкость вещества?', options: ['Количество теплоты для нагревания 1 кг вещества на 1°C', 'Количество теплоты для плавления 1 кг вещества', 'Температура плавления', 'Масса вещества'], correct: 0, explanation: 'Удельная теплоёмкость — количество теплоты для нагревания 1 кг вещества на 1°C.' },
+    { question: 'В каких единицах измеряется количество теплоты?', options: ['Ватт', 'Джоуль', 'Ньютон', 'Паскаль'], correct: 1, explanation: 'Количество теплоты измеряется в джоулях (Дж).' },
+    { question: 'Формула для расчёта количества теплоты при нагревании:', options: ['Q = m·g·h', 'Q = c·m·Δt', 'Q = λ·m', 'Q = q·m'], correct: 1, explanation: 'Q = c·m·Δt.' },
+    { question: 'Удельная теплоёмкость воды равна:', options: ['460 Дж/(кг·°C)', '385 Дж/(кг·°C)', '4200 Дж/(кг·°C)', '920 Дж/(кг·°C)'], correct: 2, explanation: 'Удельная теплоёмкость воды — 4200 Дж/(кг·°C).' },
+    { question: 'При охлаждении тела количество теплоты:', options: ['Поглощается', 'Выделяется', 'Не изменяется', 'Равно нулю'], correct: 1, explanation: 'При охлаждении тело отдаёт теплоту.' },
+    { question: 'Какое вещество имеет наибольшую удельную теплоёмкость?', options: ['Железо', 'Медь', 'Алюминий', 'Вода'], correct: 3, explanation: 'У воды одна из самых высоких теплоёмкостей.' },
+    { question: 'Если массу тела увеличить в 2 раза, то количество теплоты:', options: ['Уменьшится в 2 раза', 'Не изменится', 'Увеличится в 2 раза', 'Увеличится в 4 раза'], correct: 2, explanation: 'Q = c·m·Δt — прямо пропорционально массе.' },
+    { question: 'Температура тела повысилась с 20°C до 50°C. Чему равно Δt?', options: ['20°C', '30°C', '50°C', '70°C'], correct: 1, explanation: 'Δt = 50 - 20 = 30°C.' },
+    { question: 'Количество теплоты зависит от:', options: ['Только от массы', 'Только от температуры', 'От массы, вещества и изменения температуры', 'Только от вида вещества'], correct: 2, explanation: 'Q = c·m·Δt зависит от трёх величин.' },
+    { question: '1 кДж равно:', options: ['100 Дж', '1000 Дж', '10000 Дж', '10 Дж'], correct: 1, explanation: '1 кДж = 1000 Дж.' }
+  ],
+  2: [
+    { question: 'Что происходит при смешивании горячей и холодной воды?', options: ['Горячая нагревается ещё больше', 'Холодная охлаждается ещё больше', 'Происходит теплообмен', 'Температура не изменяется'], correct: 2, explanation: 'Происходит теплообмен до равновесной температуры.' },
+    { question: 'Уравнение теплового баланса:', options: ['Q₁ = Q₂', 'Q₁ + Q₂ = 0', 'Q₁ · Q₂ = 0', 'Q₁ - Q₂ = 100'], correct: 0, explanation: 'В изолированной системе Q₁ = Q₂.' },
+    { question: 'Смешали равные массы воды при 20°C и 80°C. Температура смеси:', options: ['30°C', '40°C', '50°C', '60°C'], correct: 2, explanation: 't = (20+80)/2 = 50°C.' },
+    { question: 'Если масса горячей воды больше, то температура смеси:', options: ['Ближе к холодной', 'Ближе к горячей', 'Ровно посередине', 'Невозможно определить'], correct: 1, explanation: 'Чем больше масса горячей воды, тем ближе температура к её начальной.' },
+    { question: 'При смешивании 1 кг воды при 10°C и 1 кг воды при 90°C:', options: ['40°C', '50°C', '60°C', '80°C'], correct: 1, explanation: 't = (10+90)/2 = 50°C.' },
+    { question: 'Тепловой баланс выполняется, если:', options: ['Система не изолирована', 'Система изолирована', 'Температуры равны', 'Массы равны'], correct: 1, explanation: 'Для изолированной системы.' },
+    { question: 'В 2 кг воды при 20°C добавили 3 кг воды при 70°C. Температура смеси:', options: ['40°C', '50°C', '55°C', '60°C'], correct: 1, explanation: '2·(t-20) = 3·(70-t) → t = 50°C.' },
+    { question: 'Формула для температуры смеси:', options: ['t = (m₁·t₁ + m₂·t₂)/(m₁ + m₂)', 't = m₁·t₁ + m₂·t₂', 't = (t₁ + t₂)/2', 't = m₁ + m₂'], correct: 0, explanation: 'Общая формула.' },
+    { question: 'При смешивании тел разной температуры теплота переходит:', options: ['От холодного к горячему', 'От горячего к холодному', 'Не переходит', 'В обоих направлениях'], correct: 1, explanation: 'От более нагретого к менее нагретому.' },
+    { question: 'Если в калориметре смешать воду разной температуры:', options: ['Часть теплоты потеряется', 'Вся теплота сохранится', 'Температура не изменится', 'Вода закипит'], correct: 1, explanation: 'В идеальном калориметре теплота сохраняется.' }
+  ],
+  3: [
+    { question: 'Что такое удельная теплота сгорания?', options: ['Теплота для нагревания 1 кг', 'Теплота при полном сгорании 1 кг топлива', 'Температура горения', 'Масса топлива'], correct: 1, explanation: 'Удельная теплота сгорания — теплота при полном сгорании 1 кг топлива.' },
+    { question: 'Формула теплоты сгорания:', options: ['Q = c·m·Δt', 'Q = λ·m', 'Q = q·m', 'Q = L·m'], correct: 2, explanation: 'Q = q·m.' },
+    { question: 'Удельная теплота сгорания бензина:', options: ['3.4·10⁷', '4.6·10⁷', '2.7·10⁷', '1.0·10⁷'], correct: 1, explanation: '≈ 4.6·10⁷ Дж/кг.' },
+    { question: 'При сгорании топлива выделяется теплота потому, что:', options: ['Топливо нагревается', 'Происходит химическая реакция окисления', 'Топливо плавится', 'Топливо испаряется'], correct: 1, explanation: 'Химическая реакция окисления.' },
+    { question: 'Какое топливо имеет наибольшую теплоту сгорания?', options: ['Дрова', 'Уголь', 'Бензин', 'Водород'], correct: 3, explanation: 'Водород — рекордсмен.' },
+    { question: 'Если массу топлива увеличить в 3 раза:', options: ['Уменьшится в 3 раза', 'Не изменится', 'Увеличится в 3 раза', 'Увеличится в 9 раз'], correct: 2, explanation: 'Q = q·m — прямо пропорционально.' },
+    { question: '1 МДж равно:', options: ['1000 Дж', '10000 Дж', '100000 Дж', '1000000 Дж'], correct: 3, explanation: '1 МДж = 10⁶ Дж.' },
+    { question: 'При неполном сгорании теплоты выделится:', options: ['Больше', 'Меньше', 'Столько же', 'Ноль'], correct: 1, explanation: 'Меньше, чем при полном.' },
+    { question: 'Теплота сгорания 2 кг угля (q = 3.4·10⁷):', options: ['3.4·10⁷', '6.8·10⁷', '1.7·10⁷', '3.4·10⁶'], correct: 1, explanation: 'Q = 3.4·10⁷·2 = 6.8·10⁷ Дж.' },
+    { question: 'Экологически чистым топливом считается:', options: ['Уголь', 'Нефть', 'Водород', 'Торф'], correct: 2, explanation: 'Водород образует только воду.' }
+  ],
+  4: [
+    { question: 'Что такое плавление?', options: ['Переход из твёрдого в жидкое', 'Переход из жидкого в газообразное', 'Переход из газообразного в жидкое', 'Нагревание'], correct: 0, explanation: 'Переход из твёрдого в жидкое.' },
+    { question: 'Температура плавления льда:', options: ['-10°C', '0°C', '10°C', '100°C'], correct: 1, explanation: '0°C.' },
+    { question: 'Формула теплоты плавления:', options: ['Q = c·m·Δt', 'Q = λ·m', 'Q = q·m', 'Q = L·m'], correct: 1, explanation: 'Q = λ·m.' },
+    { question: 'Во время плавления температура:', options: ['Повышается', 'Понижается', 'Не изменяется', 'Скачет'], correct: 2, explanation: 'Не изменяется.' },
+    { question: 'Удельная теплота плавления льда:', options: ['3.4·10⁵', '2.3·10⁶', '4.2·10³', '3.4·10⁷'], correct: 0, explanation: '3.4·10⁵ Дж/кг.' },
+    { question: 'Отвердевание — это:', options: ['Противоположный плавлению', 'То же самое', 'Испарение', 'Конденсация'], correct: 0, explanation: 'Обратный процесс.' },
+    { question: 'При отвердевании теплота:', options: ['Поглощается', 'Выделяется', 'Не изменяется', 'Исчезает'], correct: 1, explanation: 'Выделяется.' },
+    { question: 'Аморфные вещества:', options: ['Имеют чёткую температуру плавления', 'Не имеют определённой температуры плавления', 'Не плавятся', 'Плавятся при 0°C'], correct: 1, explanation: 'Плавятся постепенно.' },
+    { question: 'Для плавления 2 кг льда нужно:', options: ['3.4·10⁵', '6.8·10⁵', '1.7·10⁵', '3.4·10⁶'], correct: 1, explanation: 'Q = 3.4·10⁵·2 = 6.8·10⁵ Дж.' },
+    { question: 'Температура плавления и отвердевания:', options: ['Разная', 'Одинаковая', 'Зависит от массы', 'Зависит от формы'], correct: 1, explanation: 'Одинаковая.' }
+  ],
+  5: [
+    { question: 'Для расчёта общего Q нужно:', options: ['Взять максимум', 'Сложить теплоты всех процессов', 'Перемножить', 'Взять минимум'], correct: 1, explanation: 'Q = Q₁ + Q₂ + ...' },
+    { question: 'Лёд при -10°C → вода при 20°C. Сколько процессов?', options: ['1', '2', '3', '4'], correct: 2, explanation: '3 процесса.' },
+    { question: 'При нагревании льда от -20°C до 0°C:', options: ['Q = λ·m', 'Q = c·m·Δt', 'Q = L·m', 'Q = q·m'], correct: 1, explanation: 'Q = c·m·Δt.' },
+    { question: 'Удельная теплоёмкость льда и воды:', options: ['Одинаковая', 'Разная (у льда меньше)', 'Разная (у льда больше)', 'Зависит от температуры'], correct: 1, explanation: 'У льда в 2 раза меньше.' },
+    { question: 'Вода 1 кг от 0°C до 100°C и испарена. Общее Q:', options: ['420000', '2300000', '2720000', '230000'], correct: 2, explanation: '420000 + 2300000 = 2720000 Дж.' },
+    { question: 'При решении комбинированных задач важно:', options: ['Одна формула', 'Разбить на этапы', 'Игнорировать плавление', 'Только нагрев'], correct: 1, explanation: 'По этапам.' },
+    { question: 'Лёд при 0°C → вода при 0°C. Какой процесс?', options: ['Нагревание', 'Плавление', 'Испарение', 'Конденсация'], correct: 1, explanation: 'Плавление.' },
+    { question: 'Вещество нагревается, плавится, нагревается:', options: ['Только плавление', 'Сложить все три', 'Среднее', 'Нет решения'], correct: 1, explanation: 'Q = Q₁ + Q₂ + Q₃.' },
+    { question: 'Удельная теплоёмкость воды в 2 раза больше льда:', options: ['Лёд нагревается быстрее', 'Вода нагревается быстрее', 'Одинаково', 'Лёд не нагревается'], correct: 0, explanation: 'Лёд нагревается быстрее.' },
+    { question: 'Полный процесс лёд при -10°C → пар при 100°C:', options: ['2 процесса', '3 процесса', '4 процесса', '5 процессов'], correct: 2, explanation: '4 процесса.' }
+  ],
+  6: [
+    { question: 'Испарение — это:', options: ['Твёрдое → жидкое', 'Жидкое → газообразное', 'Газообразное → жидкое', 'Нагревание'], correct: 1, explanation: 'Жидкое → газообразное.' },
+    { question: 'Формула теплоты испарения:', options: ['Q = c·m·Δt', 'Q = λ·m', 'Q = L·m', 'Q = q·m'], correct: 2, explanation: 'Q = L·m.' },
+    { question: 'Удельная теплота парообразования воды:', options: ['3.4·10⁵', '4.2·10³', '2.3·10⁶', '4.6·10⁷'], correct: 2, explanation: '2.3·10⁶ Дж/кг.' },
+    { question: 'Конденсация — это:', options: ['Противоположный испарению', 'То же самое', 'Плавление', 'Нагревание'], correct: 0, explanation: 'Обратный процесс.' },
+    { question: 'При конденсации теплота:', options: ['Поглощается', 'Выделяется', 'Не изменяется', 'Исчезает'], correct: 1, explanation: 'Выделяется.' },
+    { question: 'Скорость испарения зависит от:', options: ['Только температуры', 'Только площади', 'От температуры, площади, ветра и рода жидкости', 'Только массы'], correct: 2, explanation: 'От многих факторов.' },
+    { question: 'При испарении жидкость:', options: ['Нагревается', 'Охлаждается', 'Не изменяет температуру', 'Закипает'], correct: 1, explanation: 'Охлаждается.' },
+    { question: 'Кипение происходит:', options: ['Только на поверхности', 'По всему объёму', 'Только на дне', 'Только при 0°C'], correct: 1, explanation: 'По всему объёму.' },
+    { question: 'Температура кипения воды:', options: ['0°C', '50°C', '100°C', '200°C'], correct: 2, explanation: '100°C.' },
+    { question: 'Для испарения 2 кг воды нужно:', options: ['2.3·10⁶', '4.6·10⁶', '1.15·10⁶', '2.3·10⁵'], correct: 1, explanation: 'Q = 2.3·10⁶·2 = 4.6·10⁶ Дж.' }
+  ],
+  7: [
+    { question: 'КПД показывает:', options: ['Общую работу', 'Какую часть теплоты превратил в работу', 'Температуру', 'Массу'], correct: 1, explanation: 'Долю полезной работы.' },
+    { question: 'Формула КПД:', options: ['η = Q₁/A', 'η = A/Q₁·100%', 'η = Q₂/Q₁', 'η = A·Q₁'], correct: 1, explanation: 'η = A/Q₁·100%.' },
+    { question: 'КПД всегда:', options: ['Больше 100%', 'Равен 100%', 'Меньше 100%', 'Любым'], correct: 2, explanation: 'Меньше 100%.' },
+    { question: 'Тепловой двигатель состоит из:', options: ['Только нагревателя', 'Нагревателя, рабочего тела и холодильника', 'Только холодильника', 'Только топлива'], correct: 1, explanation: 'Три компонента.' },
+    { question: 'Работа двигателя:', options: ['A = Q₁ + Q₂', 'A = Q₁ - Q₂', 'A = Q₁·Q₂', 'A = Q₁/Q₂'], correct: 1, explanation: 'A = Q₁ - Q₂.' },
+    { question: 'Двигатель получил 1000 Дж, отдал 700 Дж. Работа:', options: ['300 Дж', '700 Дж', '1000 Дж', '1700 Дж'], correct: 0, explanation: 'A = 1000-700 = 300 Дж.' },
+    { question: 'КПД из предыдущей задачи:', options: ['30%', '70%', '100%', '43%'], correct: 0, explanation: 'η = 300/1000·100% = 30%.' },
+    { question: 'КПД бензинового двигателя:', options: ['5-10%', '20-30%', '50-60%', '90-100%'], correct: 1, explanation: '20-30%.' },
+    { question: 'Чтобы увеличить КПД:', options: ['Уменьшить работу', 'Увеличить Q₁', 'Уменьшить потери', 'Увеличить Q₂'], correct: 2, explanation: 'Уменьшить потери.' },
+    { question: 'Двигатель с КПД 50% получил 2000 Дж. Работа:', options: ['500 Дж', '1000 Дж', '1500 Дж', '2000 Дж'], correct: 1, explanation: 'A = 0.5·2000 = 1000 Дж.' }
+  ],
+  8: [
+    { question: 'Абсолютная влажность — это:', options: ['Отношение давлений', 'Масса пара в 1 м³', 'Температура', 'Давление'], correct: 1, explanation: 'Масса пара в 1 м³.' },
+    { question: 'Относительная влажность — это:', options: ['Масса пара', 'Отношение к насыщенному в %', 'Температура', 'Давление'], correct: 1, explanation: 'Отношение к насыщенному в %.' },
+    { question: 'Формула относительной влажности:', options: ['φ = ρ·ρ₀', 'φ = ρ/ρ₀·100%', 'φ = ρ₀/ρ', 'φ = ρ + ρ₀'], correct: 1, explanation: 'φ = ρ/ρ₀·100%.' },
+    { question: 'Точка росы — это:', options: ['Температура насыщения', 'Температура кипения', 'Температура плавления', 'Температура воздуха'], correct: 0, explanation: 'Температура насыщения.' },
+    { question: 'Если φ = 100%:', options: ['Воздух сухой', 'Пар насыщенный', 'Температура 100°C', 'Давление 100 Па'], correct: 1, explanation: 'Пар насыщенный.' },
+    { question: 'Психрометр измеряет:', options: ['Температуру', 'Давление', 'Влажность', 'Массу'], correct: 2, explanation: 'Влажность.' },
+    { question: 'Комфортная влажность:', options: ['10-20%', '40-60%', '80-90%', '100%'], correct: 1, explanation: '40-60%.' },
+    { question: 'При нагревании воздуха φ:', options: ['Увеличивается', 'Уменьшается', 'Не изменяется', '100%'], correct: 1, explanation: 'Уменьшается.' },
+    { question: 'Если ρ = 10, ρ₀ = 20, то φ:', options: ['20%', '50%', '100%', '200%'], correct: 1, explanation: 'φ = 10/20·100% = 50%.' },
+    { question: 'Гигрометр измеряет:', options: ['Температуру', 'Давление', 'Влажность', 'Силу'], correct: 2, explanation: 'Влажность.' }
+  ]
+};
+
+const olympiadTasks = {
+  1: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Железную деталь массой 500 г нагрели от 10°C до 110°C. Какое количество теплоты потребовалось? (c = 460)', dano: 'm = 0.5 кг, t₁ = 10°C, t₂ = 110°C, c = 460', naiti: 'Q - ?', answer: 23000, tolerance: 500, solution: 'Q = 460·0.5·100 = 23000 Дж\n\nОтвет: 23000 Дж', formula: 'Q = c · m · Δt' },
+      { type: 'test', level: 'Бронза', question: 'Два тела одинаковой массы нагревают на одинаковую Δt. Первое — алюминий (c = 920), второе — медь (c = 385). Какое получит больше теплоты?', options: ['Медное', 'Алюминиевое', 'Одинаково', 'Нельзя определить'], correct: 1, explanation: 'Q = c·m·Δt. У алюминия c больше.' },
+      { type: 'task', level: 'Бронза', question: 'Вода массой 2 кг остыла от 80°C до 30°C. Какое количество теплоты выделилось?', dano: 'm = 2 кг, t₁ = 80°C, t₂ = 30°C, c = 4200', naiti: 'Q - ?', answer: 420000, tolerance: 10000, solution: 'Q = 4200·2·50 = 420000 Дж\n\nОтвет: 420000 Дж', formula: 'Q = c · m · Δt' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'В калориметр с 200 г воды при 20°C опустили железную деталь 300 г при 100°C. Найдите конечную температуру. (c_воды = 4200, c_Fe = 460)', dano: 'm₁ = 0.2 кг, t₁ = 20°C, m₂ = 0.3 кг, t₂ = 100°C', naiti: 't - ?', answer: 31.3, tolerance: 2, solution: '4200·0.2·(t-20) = 460·0.3·(100-t)\n840(t-20) = 138(100-t)\nt ≈ 31.3°C\n\nОтвет: ≈ 31.3°C', formula: 'c₁·m₁·(t - t₁) = c₂·m₂·(t₂ - t)' },
+      { type: 'task', level: 'Серебро', question: 'Для нагревания тела 400 г на 50°C потребовалось 18400 Дж. Найдите удельную теплоёмкость.', dano: 'm = 0.4 кг, Δt = 50°C, Q = 18400 Дж', naiti: 'c - ?', answer: 920, tolerance: 20, solution: 'c = Q/(m·Δt) = 18400/(0.4·50) = 920 Дж/(кг·°C)\n\nОтвет: 920 Дж/(кг·°C)', formula: 'c = Q / (m · Δt)' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'В калориметре 500 г воды при 15°C. Опустили 200 г льда при 0°C. Какая установится температура? (c = 4200, λ = 340000)', dano: 'm₁ = 0.5 кг, t₁ = 15°C, m₂ = 0.2 кг', naiti: 't - ?', answer: 0, tolerance: 1, solution: 'Q_воды = 4200·0.5·15 = 31500 Дж\nQ_плавления = 340000·0.2 = 68000 Дж\n31500 < 68000 → лёд не растает полностью.\n\nОтвет: 0°C', formula: 'Q_воды = c·m·Δt, Q_плавления = λ·m' },
+      { type: 'task', level: 'Золото', question: 'Тело 1 кг нагрели от 0°C до 100°C. Первые 50°C за 2 мин, вторые 50°C за 4 мин. Мощность 2100 Вт. Найдите c в диапазоне 0-50°C.', dano: 'm = 1 кг, P = 2100 Вт, t₁ = 120 с', naiti: 'c₁ - ?', answer: 5040, tolerance: 100, solution: 'Q₁ = 2100·120 = 252000 Дж\nc₁ = 252000/(1·50) = 5040 Дж/(кг·°C)\n\nОтвет: 5040', formula: 'Q = P·t, c = Q/(m·Δt)' }
+    ]
+  },
+  2: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Смешали 3 кг воды при 20°C и 2 кг при 70°C. Найдите температуру смеси.', dano: 'm₁ = 3 кг, t₁ = 20°C, m₂ = 2 кг, t₂ = 70°C', naiti: 't - ?', answer: 40, tolerance: 1, solution: '3·(t-20) = 2·(70-t)\n5t = 200\nt = 40°C\n\nОтвет: 40°C', formula: 'm₁·(t - t₁) = m₂·(t₂ - t)' },
+      { type: 'test', level: 'Бронза', question: 'В три стакана с водой при 30°C опустили: лёд, железо, дерево при 0°C. Где вода остынет сильнее?', options: ['Со льдом', 'С железом', 'С деревом', 'Одинаково'], correct: 0, explanation: 'Лёд забирает теплоту плавления.' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'В 4 кг воды при 15°C добавили воду при 85°C. Температура стала 35°C. Найдите массу добавленной воды.', dano: 'm₁ = 4 кг, t₁ = 15°C, t₂ = 85°C, t = 35°C', naiti: 'm₂ - ?', answer: 1.6, tolerance: 0.2, solution: '4·(35-15) = m₂·(85-35)\n80 = 50·m₂\nm₂ = 1.6 кг\n\nОтвет: 1.6 кг', formula: 'm₁·(t - t₁) = m₂·(t₂ - t)' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'Смешали 1 кг воды при 10°C, 2 кг при 40°C и 3 кг при 70°C. Найдите температуру смеси.', dano: 'm₁=1,t₁=10; m₂=2,t₂=40; m₃=3,t₃=70', naiti: 't - ?', answer: 50, tolerance: 1, solution: '1·(t-10) + 2·(t-40) + 3·(t-70) = 0\n6t = 300\nt = 50°C\n\nОтвет: 50°C', formula: 'Σ mᵢ·(t - tᵢ) = 0' }
+    ]
+  },
+  3: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Какое количество теплоты выделится при сгорании 3 кг дров? (q = 10⁷)', dano: 'm = 3 кг, q = 10⁷', naiti: 'Q - ?', answer: 30000000, tolerance: 1000000, solution: 'Q = 10⁷·3 = 3·10⁷ Дж\n\nОтвет: 30000000 Дж', formula: 'Q = q · m' },
+      { type: 'test', level: 'Бронза', question: 'При сгорании топлива:', options: ['Химическая → тепловая', 'Тепловая → химическая', 'Механическая → тепловая', 'Энергия не изменяется'], correct: 0, explanation: 'Химическая энергия превращается в тепловую.' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'Сколько кг керосина нужно сжечь, чтобы нагреть 10 кг воды от 20°C до 100°C? (q = 4.6·10⁷, c = 4200)', dano: 'm_в = 10 кг, Δt = 80°C', naiti: 'm_к - ?', answer: 0.073, tolerance: 0.005, solution: 'Q_воды = 4200·10·80 = 3360000 Дж\nm_к = 3360000/4.6·10⁷ ≈ 0.073 кг\n\nОтвет: ≈ 0.073 кг', formula: 'Q_воды = c·m·Δt, m_к = Q/q' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'Котёл нагревает 500 кг воды от 10°C до 90°C. КПД 60%. Сколько угля нужно сжечь? (c = 4200, q = 3.4·10⁷)', dano: 'm_в = 500 кг, Δt = 80°C, η = 60%', naiti: 'm - ?', answer: 8.24, tolerance: 0.5, solution: 'Q_полез = 4200·500·80 = 168000000 Дж\nQ_полное = 168000000/0.6 = 280000000 Дж\nm = 280000000/3.4·10⁷ ≈ 8.24 кг\n\nОтвет: ≈ 8.24 кг', formula: 'η = Q_полез/Q_полное, m = Q_полное/q' }
+    ]
+  },
+  4: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Какое количество теплоты нужно для плавления 5 кг льда при 0°C? (λ = 3.4·10⁵)', dano: 'm = 5 кг, λ = 3.4·10⁵', naiti: 'Q - ?', answer: 1700000, tolerance: 50000, solution: 'Q = 3.4·10⁵·5 = 1700000 Дж\n\nОтвет: 1700000 Дж', formula: 'Q = λ · m' },
+      { type: 'test', level: 'Бронза', question: 'Во время плавления температура:', options: ['Повышается', 'Понижается', 'Не изменяется', 'Скачет'], correct: 2, explanation: 'Не изменяется.' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'Лёд 2 кг при -10°C превратили в воду при 0°C. Найдите Q. (c_льда = 2100, λ = 340000)', dano: 'm = 2 кг, t = -10°C', naiti: 'Q - ?', answer: 722000, tolerance: 20000, solution: 'Q₁ = 2100·2·10 = 42000 Дж\nQ₂ = 340000·2 = 680000 Дж\nQ = 722000 Дж\n\nОтвет: 722000 Дж', formula: 'Q = c·m·Δt + λ·m' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'В калориметр с 500 г воды при 20°C бросили 100 г льда при 0°C. Найдите конечную температуру. (c = 4200, λ = 340000)', dano: 'm₁ = 0.5 кг, t₁ = 20°C, m₂ = 0.1 кг', naiti: 't - ?', answer: 3.17, tolerance: 1, solution: 'Q_охлаждения = 4200·0.5·20 = 42000 Дж\nQ_плавления = 340000·0.1 = 34000 Дж\n42000 > 34000 → весь лёд растает.\nОстаток: 8000 Дж\n8000 = 4200·0.6·t\nt ≈ 3.17°C\n\nОтвет: ≈ 3.17°C', formula: 'c·m₁·(t₁-t) = λ·m₂ + c·m₂·t' }
+    ]
+  },
+  5: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Лёд 1 кг при 0°C превратили в воду при 20°C. Найдите Q. (λ = 340000, c = 4200)', dano: 'm = 1 кг, Δt = 20°C', naiti: 'Q - ?', answer: 424000, tolerance: 10000, solution: 'Q₁ = 340000·1 = 340000 Дж\nQ₂ = 4200·1·20 = 84000 Дж\nQ = 424000 Дж\n\nОтвет: 424000 Дж', formula: 'Q = λ·m + c·m·Δt' },
+      { type: 'test', level: 'Бронза', question: 'При превращении льда в пар происходит:', options: ['Только плавление', 'Только испарение', 'Плавление, нагрев и испарение', 'Только нагрев'], correct: 2, explanation: 'Три процесса.' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'Какое количество теплоты нужно для превращения 500 г льда при -20°C в пар при 100°C? (c_льда=2100, c_воды=4200, λ=340000, L=2.3·10⁶)', dano: 'm = 0.5 кг', naiti: 'Q - ?', answer: 1551000, tolerance: 50000, solution: 'Q₁ = 2100·0.5·20 = 21000\nQ₂ = 340000·0.5 = 170000\nQ₃ = 4200·0.5·100 = 210000\nQ₄ = 2.3·10⁶·0.5 = 1150000\nQ = 1551000 Дж\n\nОтвет: 1551000 Дж', formula: 'Q = c_льда·m·Δt + λ·m + c_воды·m·Δt + L·m' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'В калориметре 1 кг воды при 100°C. Сколько льда при 0°C нужно добавить, чтобы температура стала 20°C? (c = 4200, λ = 340000)', dano: 'm₁ = 1 кг, t₁ = 100°C, t = 20°C', naiti: 'm₂ - ?', answer: 0.79, tolerance: 0.05, solution: '4200·1·80 = 340000·m₂ + 4200·m₂·20\n336000 = 424000·m₂\nm₂ ≈ 0.79 кг\n\nОтвет: ≈ 0.79 кг', formula: 'c·m₁·(t₁-t) = λ·m₂ + c·m₂·t' }
+    ]
+  },
+  6: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Какое количество теплоты нужно для испарения 3 кг воды при 100°C? (L = 2.3·10⁶)', dano: 'm = 3 кг, L = 2.3·10⁶', naiti: 'Q - ?', answer: 6900000, tolerance: 200000, solution: 'Q = 2.3·10⁶·3 = 6.9·10⁶ Дж\n\nОтвет: 6900000 Дж', formula: 'Q = L · m' },
+      { type: 'test', level: 'Бронза', question: 'При испарении жидкость:', options: ['Нагревается', 'Охлаждается', 'Не изменяет температуру', 'Закипает'], correct: 1, explanation: 'Охлаждается.' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'Воду 2 кг нагрели от 20°C до 100°C и испарили половину. Найдите Q. (c = 4200, L = 2.3·10⁶)', dano: 'm = 2 кг, Δt = 80°C, m_исп = 1 кг', naiti: 'Q - ?', answer: 2972000, tolerance: 100000, solution: 'Q₁ = 4200·2·80 = 672000 Дж\nQ₂ = 2.3·10⁶·1 = 2300000 Дж\nQ = 2972000 Дж\n\nОтвет: 2972000 Дж', formula: 'Q = c·m·Δt + L·m_исп' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'Пар 100 г при 100°C конденсировался и остыл до 20°C. Какое количество теплоты выделилось? (L = 2.3·10⁶, c = 4200)', dano: 'm = 0.1 кг, Δt = 80°C', naiti: 'Q - ?', answer: 263600, tolerance: 10000, solution: 'Q₁ = 2.3·10⁶·0.1 = 230000 Дж\nQ₂ = 4200·0.1·80 = 33600 Дж\nQ = 263600 Дж\n\nОтвет: 263600 Дж', formula: 'Q = L·m + c·m·Δt' }
+    ]
+  },
+  7: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Двигатель получил 5000 Дж и совершил работу 1500 Дж. Найдите КПД.', dano: 'Q₁ = 5000, A = 1500', naiti: 'η (%) - ?', answer: 30, tolerance: 1, solution: 'η = 1500/5000·100% = 30%\n\nОтвет: 30%', formula: 'η = (A / Q₁) · 100%' },
+      { type: 'test', level: 'Бронза', question: 'КПД всегда:', options: ['100%', 'Больше 100%', 'Меньше 100%', 'Любым'], correct: 2, explanation: 'Меньше 100%.' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'Двигатель с КПД 25% совершил работу 2000 Дж. Какое количество теплоты он получил?', dano: 'η = 25%, A = 2000', naiti: 'Q₁ - ?', answer: 8000, tolerance: 100, solution: 'Q₁ = 2000/0.25 = 8000 Дж\n\nОтвет: 8000 Дж', formula: 'Q₁ = A / η' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'Двигатель Карно между 400°C и 20°C. Найдите максимальный КПД.', dano: 'T₁ = 673 K, T₂ = 293 K', naiti: 'η - ?', answer: 56.5, tolerance: 2, solution: 'η = (673-293)/673·100% ≈ 56.5%\n\nОтвет: ≈ 56.5%', formula: 'η = (T₁ - T₂) / T₁ · 100%' }
+    ]
+  },
+  8: {
+    bronze: [
+      { type: 'task', level: 'Бронза', question: 'Абсолютная влажность 12 г/м³, плотность насыщенного пара 24 г/м³. Найдите φ.', dano: 'ρ = 12, ρ₀ = 24', naiti: 'φ (%) - ?', answer: 50, tolerance: 1, solution: 'φ = 12/24·100% = 50%\n\nОтвет: 50%', formula: 'φ = (ρ / ρ₀) · 100%' },
+      { type: 'test', level: 'Бронза', question: 'Относительная влажность 100% означает:', options: ['Воздух сухой', 'Пар насыщенный', 'Температура 100°C', 'Давление 100 Па'], correct: 1, explanation: 'Пар насыщенный.' }
+    ],
+    silver: [
+      { type: 'task', level: 'Серебро', question: 'При 20°C давление пара 1400 Па, давление насыщенного 2340 Па. Найдите φ.', dano: 'p = 1400, p₀ = 2340', naiti: 'φ (%) - ?', answer: 60, tolerance: 2, solution: 'φ = 1400/2340·100% ≈ 60%\n\nОтвет: ≈ 60%', formula: 'φ = (p / p₀) · 100%' }
+    ],
+    gold: [
+      { type: 'task', level: 'Золото', question: 'В комнате 50 м³ при 20°C φ = 60%. Найдите массу пара. (ρ₀ = 17.3 г/м³)', dano: 'V = 50 м³, φ = 60%, ρ₀ = 17.3', naiti: 'm - ?', answer: 519, tolerance: 20, solution: 'ρ = 0.6·17.3 = 10.38 г/м³\nm = 10.38·50 = 519 г\n\nОтвет: 519 г', formula: 'ρ = φ·ρ₀/100%, m = ρ·V' }
+    ]
+  }
+};
+
+let state = {
+  playerName: '',
+  selectedCharacter: null,
+  soundEnabled: false,
+  stats: { solved: 0, correct: 0, points: 0 },
+  currentMode: null,
+  currentTopic: null,
+  currentTasks: [],
+  currentTaskIndex: 0,
+  taskResults: [],
+  currentPoints: 0,
+  controlWorkType: null,
+  selectedTestOption: undefined,
+  selectedLab: null,
+  previousScreen: 'screen-main-menu',
+  olympLevel: null,
+  errorHistory: [],
+  topicStats: {},
+  currentStudyTopic: null,
+  currentStudySection: null,
+  currentErrorMode: null,
+  skippedCount: 0,
+  companionMood: 'neutral'
+};
+
+let audioCtx = null;
+let companionMoveInterval = null;
+let motivationInterval = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playSound(type) {
+  if (!state.soundEnabled) return;
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  switch(type) {
+    case 'click':
+      osc.frequency.value = 600; osc.type = 'sine';
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+      break;
+    case 'success':
+      [523, 659, 784].forEach((freq, i) => {
+        setTimeout(() => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.frequency.value = freq; o.type = 'sine';
+          g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+          o.start(); o.stop(audioCtx.currentTime + 0.2);
+        }, i * 100);
+      });
+      break;
+    case 'error':
+      osc.frequency.value = 200; osc.type = 'sawtooth';
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+      break;
+    case 'final':
+      [523, 659, 784, 1047].forEach((freq, i) => {
+        setTimeout(() => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.frequency.value = freq; o.type = 'sine';
+          g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+          o.start(); o.stop(audioCtx.currentTime + 0.3);
+        }, i * 150);
+      });
+      break;
+  }
+}
+
+// ==================== ФОНОВЫЕ ИЗОБРАЖЕНИЯ ====================
+function setRandomBackground() {
+  const randomIndex = Math.floor(Math.random() * backgroundImages.length);
+  document.body.style.backgroundImage = backgroundImages[randomIndex];
+}
+
+// ==================== УПРАВЛЕНИЕ ПЕРСОНАЖЕМ ====================
+function updateCompanion(mood) {
+  const char = characters.find(c => c.id === state.selectedCharacter);
+  const container = document.getElementById('companionCharacter');
+  if (!char) return;
+  
+  state.companionMood = mood;
+  
+  let svg = char.svg;
+  
+  if (mood === 'sad') {
+    svg = svg.replace(/<g class="tears" style="display: none;">/g, '<g class="tears" style="display: block;">');
+    svg = svg.replace(/<path class="smile"/g, '<path class="smile" style="display:none;"');
+    svg = svg.replace(/<path class="sad-mouth" style="display:none;"/g, '<path class="sad-mouth"');
+  } else {
+    svg = svg.replace(/<g class="tears" style="display: block;">/g, '<g class="tears" style="display: none;">');
+    svg = svg.replace(/<path class="smile" style="display:none;"/g, '<path class="smile"');
+    svg = svg.replace(/<path class="sad-mouth"/g, '<path class="sad-mouth" style="display:none;"');
+  }
+  
+  container.innerHTML = `
+    <div class="motivation-bubble" id="motivationBubble"></div>
+    ${svg.replace('<svg ', `<svg class="${mood}" `)}
+  `;
+}
+
+function showMotivation() {
+  const bubble = document.getElementById('motivationBubble');
+  if (!bubble) return;
+  
+  const phrase = motivationPhrases[Math.floor(Math.random() * motivationPhrases.length)];
+  bubble.textContent = phrase;
+  bubble.classList.add('show');
+  
+  setTimeout(() => {
+    bubble.classList.remove('show');
+  }, 4000);
+}
+
+function moveCompanion() {
+  const wrapper = document.getElementById('companionWrapper');
+  if (!wrapper) return;
+  
+  const screenWidth = window.innerWidth;
+  const screenHeight = window.innerHeight;
+  
+  // Только крайние зоны (левые 20% или правые 20%)
+  const zones = [
+    { minX: 10, maxX: screenWidth * 0.2 },  // Левый край
+    { minX: screenWidth * 0.8, maxX: screenWidth - 140 }  // Правый край
+  ];
+  
+  const zone = zones[Math.floor(Math.random() * zones.length)];
+  const x = Math.random() * (zone.maxX - zone.minX) + zone.minX;
+  const y = Math.random() * (screenHeight - 300) + 100;
+  
+  wrapper.style.left = x + 'px';
+  wrapper.style.top = y + 'px';
+  wrapper.style.right = 'auto';
+  wrapper.style.bottom = 'auto';
+}
+
+function startCompanionAnimation() {
+  companionMoveInterval = setInterval(() => {
+    moveCompanion();
+  }, 7000);
+  
+  motivationInterval = setInterval(() => {
+    if (Math.random() > 0.4) {
+      showMotivation();
+    }
+  }, 18000);
+  
+  moveCompanion();
+}
+
+function stopCompanionAnimation() {
+  if (companionMoveInterval) clearInterval(companionMoveInterval);
+  if (motivationInterval) clearInterval(motivationInterval);
+}
+
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(screenId);
+  if (el) el.classList.add('active');
+  playSound('click');
+  
+  const wrapper = document.getElementById('companionWrapper');
+  if (wrapper) {
+    if (screenId === 'screen-study-video') {
+      wrapper.style.display = 'none';
+    } else {
+      wrapper.style.display = 'block';
+    }
+  }
+}
+
+function goToCharacterSelect() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) {
+    showNotification('Пожалуйста, введи своё имя!', 'error');
+    document.getElementById('playerName').focus();
+    return;
+  }
+  state.playerName = name;
+  renderCharacters();
+  showScreen('screen-characters');
+}
+
+function goToMain() { showScreen('screen-main'); }
+
+function confirmCharacter() {
+  if (!state.selectedCharacter) {
+    showNotification('Выбери персонажа!', 'error');
+    return;
+  }
+  const char = characters.find(c => c.id === state.selectedCharacter);
+  document.getElementById('displayName').textContent = state.playerName;
+  document.getElementById('displayCharacter').textContent = char.name;
+  document.getElementById('welcomeCharacter').innerHTML = char.svg;
+  updateStats();
+  updateErrorBadge();
+  updateCompanion('neutral');
+  showScreen('screen-main-menu');
+  playSound('success');
+}
+
+function goToMainMenu() {
+  updateStats();
+  updateErrorBadge();
+  showScreen('screen-main-menu');
+}
+
+function goBackFromTopics() { showScreen(state.previousScreen || 'screen-main-menu'); }
+
+function startStudyMode() {
+  state.previousScreen = 'screen-main-menu';
+  renderStudySections();
+  showScreen('screen-study-select');
+}
+
+function showStudySections() {
+  renderStudySections();
+  showScreen('screen-study-select');
+}
+
+function renderStudySections() {
+  const grid = document.getElementById('studySectionsGrid');
+  if (!grid) return;
+  grid.innerHTML = studySections.map(section => `
+    <div class="study-section-card ${section.color}" onclick="showStudyTopics('${section.id}')">
+      <div class="study-section-icon">${section.icon}</div>
+      <div class="study-section-title">Раздел ${getSectionNumber(section.id)}. ${section.name}</div>
+      <div class="study-section-count">${section.topics.length} тем</div>
+    </div>
+  `).join('');
+}
+
+function getSectionNumber(id) {
+  const nums = { thermal: '1', electric: '2', magnetic: '3', light: '4' };
+  return nums[id] || '';
+}
+
+function showStudyTopics(sectionId) {
+  const section = studySections.find(s => s.id === sectionId);
+  if (!section) return;
+  state.currentStudySection = section;
+  document.getElementById('studySectionTitle').textContent = `${section.icon} ${section.name}`;
+  document.getElementById('studySectionSubtitle').textContent = 'Выбери тему для изучения';
+  const list = document.getElementById('studyTopicsList');
+  list.innerHTML = section.topics.map((topic, idx) => `
+    <div class="study-topic-item" onclick="showStudyExplanation('${sectionId}', '${topic.id}')">
+      <div class="study-topic-num">${idx + 1}</div>
+      <div class="study-topic-name">${topic.name}</div>
+    </div>
+  `).join('');
+  showScreen('screen-study-topics');
+}
+
+function showStudyExplanation(sectionId, topicId) {
+  const section = studySections.find(s => s.id === sectionId);
+  const topic = section ? section.topics.find(t => t.id === topicId) : null;
+  if (!section || !topic) {
+    showNotification('Тема не найдена!', 'error');
+    return;
+  }
+  state.currentStudyTopic = topic;
+  state.currentStudySection = section;
+  const card = document.getElementById('studyExplanationCard');
+  let variablesHTML = '';
+  if (topic.variables && topic.variables.length > 0) {
+    variablesHTML = `
+      <div class="study-variables-block">
+        <h3>🔤 Что означает каждая буква</h3>
+        ${topic.variables.map(v => `
+          <div class="study-variable-item">
+            <span class="study-variable-letter">${v.letter}</span>
+            <span class="study-variable-equals">—</span>
+            <span class="study-variable-desc">${v.desc}</span>
+            <span class="study-variable-unit">(${v.unit})</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  let termsHTML = '';
+  if (topic.terms && topic.terms.length > 0) {
+    termsHTML = `
+      <div class="study-terms-block">
+        <h3>📖 Новые термины</h3>
+        ${topic.terms.map(t => `
+          <div class="study-term-item">
+            <div class="study-term-name">${t.name}</div>
+            <div class="study-term-desc">${t.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  card.innerHTML = `
+    <h2>${section.icon} ${topic.name}</h2>
+    ${topic.formula && topic.formula !== '—' ? `
+      <div class="study-formula-block">
+        <div class="study-formula-label">${topic.formulaLabel}</div>
+        <div class="study-formula">${topic.formula.replace(/\n/g, '<br>')}</div>
+      </div>
+    ` : ''}
+    ${variablesHTML}
+    <div class="study-terms-block" style="background: #eafaf1; border: 2px solid var(--success);">
+      <h3 style="color: var(--success);">💡 Объяснение темы</h3>
+      <p style="color: #2c3e50; line-height: 1.7; font-size: 1.05em;">${topic.explanation}</p>
+    </div>
+    ${termsHTML}
+    <div class="study-video-btn-container">
+      <button class="btn study-video-btn" onclick="showStudyVideo()">🎬 Посмотреть видеоурок</button>
+    </div>
+  `;
+  showScreen('screen-study-explanation');
+}
+
+function getVideoEmbedUrl(url) {
+  if (!url) return null;
+  const yandexMatch = url.match(/yandex\.ru\/video\/preview\/(\d+)/);
+  if (yandexMatch) return `https://yandex.ru/video/iframe/?id=${yandexMatch[1]}`;
+  const rutubeMatch = url.match(/rutube\.ru\/video\/([a-f0-9]+)/);
+  if (rutubeMatch) return `https://rutube.ru/play/embed/${rutubeMatch[1]}`;
+  return url;
+}
+
+function showStudyVideo() {
+  if (!state.currentStudyTopic) {
+    showNotification('Тема не выбрана!', 'error');
+    return;
+  }
+  const videoUrl = state.currentStudyTopic.videoUrl;
+  if (!videoUrl) {
+    showNotification('Видео для этой темы пока недоступно', 'error');
+    return;
+  }
+  const embedUrl = getVideoEmbedUrl(videoUrl);
+  if (!embedUrl) {
+    showNotification('Не удалось загрузить видео', 'error');
+    return;
+  }
+  document.getElementById('studyVideoTitle').textContent = state.currentStudyTopic.name;
+  document.getElementById('studyVideoIframe').src = embedUrl;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const videoScreen = document.getElementById('screen-study-video');
+  if (videoScreen) videoScreen.classList.add('active');
+  playSound('click');
+}
+
+function closeStudyVideo() {
+  const iframe = document.getElementById('studyVideoIframe');
+  if (iframe) iframe.src = '';
+  const videoScreen = document.getElementById('screen-study-video');
+  if (videoScreen) videoScreen.classList.remove('active');
+  const explanationScreen = document.getElementById('screen-study-explanation');
+  if (explanationScreen) explanationScreen.classList.add('active');
+  playSound('click');
+}
+
+function goBackToStudyTopics() {
+  if (state.currentStudySection) showStudyTopics(state.currentStudySection.id);
+  else showStudySections();
+}
+
+function showLabWorks() {
+  state.previousScreen = 'screen-main-menu';
+  renderLabWorks();
+  showScreen('screen-lab-select');
+}
+
+function renderLabWorks() {
+  const grid = document.getElementById('labGrid');
+  if (!grid) return;
+  grid.innerHTML = labWorks.map(lab => `
+    <div class="lab-card" onclick="selectLabWork(${lab.id})">
+      <div class="lab-icon">${lab.icon}</div>
+      <div class="lab-number">${lab.id}</div>
+      <div class="lab-title">${lab.title}</div>
+      <div class="lab-open-hint">🚀 Нажми, чтобы открыть</div>
+    </div>
+  `).join('');
+}
+
+function selectLabWork(labId) {
+  const lab = labWorks.find(l => l.id === labId);
+  if (!lab) return;
+  state.selectedLab = lab;
+  document.getElementById('labOpenEmoji').textContent = lab.icon;
+  document.getElementById('labOpenNumber').textContent = 'Лабораторная №' + lab.id;
+  document.getElementById('labOpenTitle').textContent = lab.title;
+  showScreen('screen-lab-open');
+}
+
+function launchLabWork() {
+  if (!state.selectedLab) return;
+  const newWindow = window.open(state.selectedLab.url, '_blank');
+  if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+    showNotification('⚠️ Браузер заблокировал всплывающее окно!', 'error');
+  } else {
+    playSound('success');
+    showNotification('✅ Лабораторная работа открылась!', 'success');
+  }
+}
+
+function closeLabOpenScreen() {
+  state.selectedLab = null;
+  showScreen('screen-lab-select');
+}
+
+function renderCharacters() {
+  const grid = document.getElementById('charactersGrid');
+  if (!grid) return;
+  grid.innerHTML = characters.map(char => `
+    <div class="character-card ${state.selectedCharacter === char.id ? 'selected' : ''}" onclick="selectCharacter('${char.id}')">
+      ${char.svg}
+      <div class="character-name">${char.name}</div>
+    </div>
+  `).join('');
+}
+
+function selectCharacter(id) {
+  state.selectedCharacter = id;
+  renderCharacters();
+  playSound('click');
+}
+
+function updateStats() {
+  document.getElementById('statSolved').textContent = state.stats.solved;
+  document.getElementById('statCorrect').textContent = state.stats.correct;
+  document.getElementById('statPoints').textContent = state.stats.points;
+}
+
+function saveStats() {
+  localStorage.setItem('smesharikiPhysicsStats', JSON.stringify(state.stats));
+}
+
+function recordTopicResult(topicId, correct, total) {
+  if (!topicId || !correct || !total) return;
+  if (!state.topicStats[topicId]) state.topicStats[topicId] = { correct: 0, total: 0 };
+  state.topicStats[topicId].correct += correct;
+  state.topicStats[topicId].total += total;
+  saveTopicStats();
+}
+
+function saveTopicStats() {
+  localStorage.setItem('smesharikiTopicStats', JSON.stringify(state.topicStats));
+}
+
+function loadTopicStats() {
+  const saved = localStorage.getItem('smesharikiTopicStats');
+  if (saved) {
+    try { state.topicStats = JSON.parse(saved); } catch(e) { state.topicStats = {}; }
+  }
+}
+
+function getTopicPercentage(topicId) {
+  const s = state.topicStats[topicId];
+  if (!s || s.total === 0) return null;
+  return Math.round((s.correct / s.total) * 100);
+}
+
+function getTopicLevel(percent) {
+  if (percent === null) return 'none';
+  if (percent >= 75) return 'strong';
+  if (percent >= 50) return 'medium';
+  return 'weak';
+}
+
+function showStatistics() {
+  state.previousScreen = 'screen-main-menu';
+  renderStatistics();
+  showScreen('screen-statistics');
+}
+
+function renderStatistics() {
+  const overview = document.getElementById('statsOverview');
+  const topicsList = document.getElementById('statsTopicsList');
+  const topLists = document.getElementById('statsTopLists');
+  let totalCorrect = 0, totalTotal = 0, topicsWithData = 0;
+  let topicsStrong = 0, topicsMedium = 0, topicsWeak = 0, topicsUntouched = 0;
+  const topicData = [];
+  topics.forEach(topic => {
+    const s = state.topicStats[topic.id];
+    const correct = s ? s.correct : 0;
+    const total = s ? s.total : 0;
+    const percent = getTopicPercentage(topic.id);
+    const level = getTopicLevel(percent);
+    totalCorrect += correct;
+    totalTotal += total;
+    if (total > 0) {
+      topicsWithData++;
+      if (level === 'strong') topicsStrong++;
+      else if (level === 'medium') topicsMedium++;
+      else if (level === 'weak') topicsWeak++;
+    } else topicsUntouched++;
+    topicData.push({ topic, correct, total, percent, level });
+  });
+  const overallPercent = totalTotal > 0 ? Math.round((totalCorrect / totalTotal) * 100) : 0;
+  overview.innerHTML = `
+    <div class="stats-overview-item"><div class="stats-overview-value">${totalTotal}</div><div class="stats-overview-label">📝 Решено заданий</div></div>
+    <div class="stats-overview-item"><div class="stats-overview-value" style="color: var(--success);">${totalCorrect}</div><div class="stats-overview-label">✅ Правильно</div></div>
+    <div class="stats-overview-item"><div class="stats-overview-value" style="color: ${overallPercent >= 75 ? 'var(--success)' : overallPercent >= 50 ? 'var(--secondary)' : 'var(--danger)'};">${overallPercent}%</div><div class="stats-overview-label">🎯 Общий результат</div></div>
+    <div class="stats-overview-item"><div class="stats-overview-value">${topicsWithData}/8</div><div class="stats-overview-label">📚 Тем пройдено</div></div>
+  `;
+  const strongTopics = topicData.filter(t => t.level === 'strong').sort((a, b) => b.percent - a.percent);
+  const weakTopics = topicData.filter(t => t.level === 'weak').sort((a, b) => a.percent - b.percent);
+  let topHTML = '';
+  if (strongTopics.length > 0 || weakTopics.length > 0) {
+    topHTML = '<div class="stats-top-list">';
+    if (strongTopics.length > 0) {
+      topHTML += `<div class="stats-top-box good"><h4>🏆 Твои сильные темы</h4>${strongTopics.slice(0, 3).map(t => `<div class="top-item"><span>${t.topic.icon} ${t.topic.name.split('.')[0]}</span><span style="color: var(--success); font-weight: bold;">${t.percent}%</span></div>`).join('')}</div>`;
+    }
+    if (weakTopics.length > 0) {
+      topHTML += `<div class="stats-top-box bad"><h4>⚠️ Нужно подтянуть</h4>${weakTopics.slice(0, 3).map(t => `<div class="top-item"><span>${t.topic.icon} ${t.topic.name.split('.')[0]}</span><span style="color: var(--danger); font-weight: bold;">${t.percent}%</span></div>`).join('')}</div>`;
+    }
+    topHTML += '</div>';
+  }
+  topLists.innerHTML = topHTML;
+  if (topicsWithData === 0) {
+    topicsList.innerHTML = `<div class="stats-empty"><div class="stats-empty-icon">📊</div><p>Пока нет данных. Реши хотя бы одно задание!</p></div>`;
+  } else {
+    const sorted = [...topicData].sort((a, b) => {
+      const order = { weak: 0, medium: 1, strong: 2, none: 3 };
+      return order[a.level] - order[b.level];
+    });
+    topicsList.innerHTML = sorted.map(t => {
+      if (t.level === 'none') {
+        return `<div class="topic-stat-row"><div class="topic-stat-header"><div class="topic-stat-name">${t.topic.icon} ${t.topic.name}</div><div class="topic-stat-percent" style="color: #95a5a6;">—</div></div><div class="topic-stat-bar"><div class="topic-stat-bar-fill" style="width: 0%;"></div></div><div class="topic-stat-details"><span>📝 Ещё не решено</span></div></div>`;
+      }
+      return `<div class="topic-stat-row ${t.level}"><div class="topic-stat-header"><div class="topic-stat-name">${t.topic.icon} ${t.topic.name}</div><div class="topic-stat-percent ${t.level}">${t.percent}%</div></div><div class="topic-stat-bar"><div class="topic-stat-bar-fill ${t.level}" style="width: ${t.percent}%;"></div></div><div class="topic-stat-details"><span>✅ Правильно: ${t.correct}</span><span>📝 Всего: ${t.total}</span><span>❌ Ошибок: ${t.total - t.correct}</span></div></div>`;
+    }).join('');
+  }
+  if (topicsUntouched > 0) document.getElementById('statsSubtitle').textContent = `Пройдено тем: ${topicsWithData} из 8. Осталось: ${topicsUntouched}`;
+  else if (topicsWeak > 0) document.getElementById('statsSubtitle').textContent = `Есть ${topicsWeak} ${topicsWeak === 1 ? 'тема' : 'темы'} для повторения`;
+  else if (topicsMedium > 0) document.getElementById('statsSubtitle').textContent = 'Хороший прогресс! Есть куда расти';
+  else document.getElementById('statsSubtitle').textContent = 'Отличная работа! Все темы на высоком уровне!';
+}
+
+function resetStatistics() {
+  if (confirm('Ты уверен, что хочешь сбросить всю статистику?')) {
+    state.topicStats = {};
+    saveTopicStats();
+    renderStatistics();
+    showNotification('🗑️ Статистика сброшена!', 'success');
+  }
+}
+
+function saveError(task, topicId) {
+  const errorEntry = {
+    topicId: topicId || state.currentTopic,
+    taskType: task.type || 'task',
+    errorTemplate: task.errorTemplate || null,
+    timestamp: Date.now()
+  };
+  state.errorHistory.push(errorEntry);
+  saveErrorHistory();
+  updateErrorBadge();
+}
+
+function saveErrorHistory() {
+  localStorage.setItem('smesharikiErrorHistory', JSON.stringify(state.errorHistory));
+}
+
+function loadErrorHistory() {
+  const saved = localStorage.getItem('smesharikiErrorHistory');
+  if (saved) {
+    try { state.errorHistory = JSON.parse(saved); } catch(e) { state.errorHistory = []; }
+  }
+}
+
+function updateErrorBadge() {
+  const badge = document.getElementById('errorBadge');
+  const count = state.errorHistory.length;
+  if (count > 0) {
+    badge.style.display = 'inline-block';
+    badge.textContent = count;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function getErrorCounts() {
+  const counts = { training: 0, test: 0, control: 0 };
+  state.errorHistory.forEach(e => {
+    if (e.taskType === 'test') counts.test++;
+    else counts.training++;
+    counts.control++;
+  });
+  return counts;
+}
+
+function showErrorWorkMenu() {
+  state.previousScreen = 'screen-main-menu';
+  const counts = getErrorCounts();
+  document.getElementById('errorTotalCount').textContent = state.errorHistory.length;
+  document.getElementById('errorTrainingCount').textContent = counts.training;
+  document.getElementById('errorTestCount').textContent = counts.test;
+  document.getElementById('errorControlCount').textContent = counts.control;
+  if (state.errorHistory.length === 0) {
+    showNotification('У тебя пока нет ошибок! Отличная работа! 🎉', 'success');
+    return;
+  }
+  showScreen('screen-error-menu');
+}
+
+function startErrorWork(mode) {
+  if (state.errorHistory.length === 0) {
+    showNotification('У тебя пока нет ошибок для повторения!', 'error');
+    return;
+  }
+  state.currentMode = 'error_work';
+  state.currentErrorMode = mode;
+  let errorsToRepeat = [];
+  if (mode === 'training') errorsToRepeat = state.errorHistory.filter(e => e.taskType !== 'test');
+  else if (mode === 'test') errorsToRepeat = state.errorHistory.filter(e => e.taskType === 'test');
+  else errorsToRepeat = [...state.errorHistory];
+  if (errorsToRepeat.length === 0) {
+    showNotification('В этом режиме нет ошибок для повторения!', 'error');
+    return;
+  }
+  const newTasks = [];
+  errorsToRepeat.forEach(error => {
+    const generators = errorTaskGenerators[error.topicId];
+    const testGenerators = errorTestGenerators[error.topicId];
+    if (error.taskType === 'test' && testGenerators) newTasks.push(testGenerators());
+    else if (generators) {
+      const gen = pick(generators);
+      newTasks.push(gen());
+    }
+  });
+  while (newTasks.length < 3) {
+    const error = pick(errorsToRepeat);
+    const generators = errorTaskGenerators[error.topicId];
+    if (generators) {
+      const gen = pick(generators);
+      newTasks.push(gen());
+    }
+  }
+  state.currentTasks = newTasks;
+  state.currentTaskIndex = 0;
+  state.taskResults = [];
+  state.currentPoints = 0;
+  state.selectedTestOption = undefined;
+  state.skippedCount = 0;
+  startGame();
+}
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randFloat(min, max, decimals = 1) { return parseFloat((Math.random() * (max - min) + min).toFixed(decimals)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+const errorTaskGenerators = {
+  1: [() => {
+    const substances = [{ name: 'железной', c: 460 }, { name: 'медной', c: 385 }, { name: 'алюминиевой', c: 920 }, { name: 'стальной', c: 500 }];
+    const sub = pick(substances);
+    const m = randInt(1, 5);
+    const t1 = randInt(10, 30);
+    const t2 = randInt(80, 250);
+    const Q = sub.c * m * (t2 - t1);
+    return { type: 'task', level: 'Работа над ошибками', question: `Какое количество теплоты нужно сообщить ${sub.name} детали массой ${m} кг, чтобы нагреть её от ${t1}°C до ${t2}°C?`, dano: `m = ${m} кг, t₁ = ${t1}°C, t₂ = ${t2}°C, c = ${sub.c}`, naiti: 'Q - ?', answer: Q, tolerance: Q * 0.02, solution: `Q = c·m·Δt = ${sub.c}·${m}·${t2-t1} = ${Q} Дж`, formula: 'Q = c · m · Δt', errorTemplate: 'heating' };
+  }],
+  2: [() => {
+    const m1 = randInt(1, 5);
+    const m2 = randInt(1, 5);
+    const t1 = randInt(10, 30);
+    const t2 = randInt(60, 95);
+    const t = (m1 * t1 + m2 * t2) / (m1 + m2);
+    return { type: 'task', level: 'Работа над ошибками', question: `Смешали ${m1} кг воды при ${t1}°C и ${m2} кг воды при ${t2}°C. Найдите температуру смеси.`, dano: `m₁ = ${m1} кг, t₁ = ${t1}°C, m₂ = ${m2} кг, t₂ = ${t2}°C`, naiti: 't - ?', answer: parseFloat(t.toFixed(1)), tolerance: 1, solution: `t = (m₁·t₁ + m₂·t₂)/(m₁ + m₂) = ${t.toFixed(1)}°C`, formula: 't = (m₁·t₁ + m₂·t₂)/(m₁ + m₂)', errorTemplate: 'mixing' };
+  }],
+  3: [() => {
+    const fuels = [{ name: 'древесного угля', q: 3.4e7 }, { name: 'бензина', q: 4.6e7 }, { name: 'спирта', q: 2.7e7 }];
+    const f = pick(fuels);
+    const m = randInt(1, 6);
+    const Q = f.q * m;
+    return { type: 'task', level: 'Работа над ошибками', question: `Какое количество теплоты выделится при полном сгорании ${m} кг ${f.name}?`, dano: `m = ${m} кг, q = ${f.q}`, naiti: 'Q - ?', answer: Q, tolerance: Q * 0.02, solution: `Q = q·m = ${f.q}·${m} = ${Q} Дж`, formula: 'Q = q · m', errorTemplate: 'combustion' };
+  }],
+  4: [() => {
+    const m = randInt(1, 6);
+    const Q = 3.4e5 * m;
+    return { type: 'task', level: 'Работа над ошибками', question: `Какое количество теплоты нужно для плавления ${m} кг льда при 0°C? (λ = 3.4·10⁵)`, dano: `m = ${m} кг, λ = 3.4·10⁵`, naiti: 'Q - ?', answer: Q, tolerance: Q * 0.02, solution: `Q = λ·m = 3.4·10⁵·${m} = ${Q} Дж`, formula: 'Q = λ · m', errorTemplate: 'melting' };
+  }],
+  5: [() => {
+    const m = randFloat(0.5, 3, 1);
+    const dt = randInt(10, 50);
+    const Q1 = 3.4e5 * m;
+    const Q2 = 4200 * m * dt;
+    const Q = Q1 + Q2;
+    return { type: 'task', level: 'Работа над ошибками', question: `Лёд массой ${m} кг при 0°C превратили в воду при ${dt}°C. Найдите общее Q.`, dano: `m = ${m} кг, λ = 340000, c = 4200, Δt = ${dt}°C`, naiti: 'Q - ?', answer: Math.round(Q), tolerance: Math.round(Q) * 0.02, solution: `Q = λ·m + c·m·Δt = ${Math.round(Q1)} + ${Math.round(Q2)} = ${Math.round(Q)} Дж`, formula: 'Q = λ·m + c·m·Δt', errorTemplate: 'ice_to_water' };
+  }],
+  6: [() => {
+    const m = randFloat(1, 5, 1);
+    const Q = 2.3e6 * m;
+    return { type: 'task', level: 'Работа над ошибками', question: `Какое количество теплоты нужно для испарения ${m} кг воды при 100°C? (L = 2.3·10⁶)`, dano: `m = ${m} кг, L = 2.3·10⁶`, naiti: 'Q - ?', answer: Q, tolerance: Q * 0.02, solution: `Q = L·m = 2.3·10⁶·${m} = ${Q} Дж`, formula: 'Q = L · m', errorTemplate: 'evaporation' };
+  }],
+  7: [() => {
+    const Q1 = randInt(5, 20) * 1000;
+    const eta = randInt(20, 50);
+    const A = Q1 * eta / 100;
+    return { type: 'task', level: 'Работа над ошибками', question: `Двигатель получил ${Q1} Дж и имеет КПД ${eta}%. Найдите работу.`, dano: `Q₁ = ${Q1} Дж, η = ${eta}%`, naiti: 'A - ?', answer: A, tolerance: A * 0.02, solution: `A = η·Q₁ = ${eta/100}·${Q1} = ${A} Дж`, formula: 'A = η · Q₁', errorTemplate: 'engine_work' };
+  }],
+  8: [() => {
+    const rho0 = randInt(15, 30);
+    const phi = randInt(30, 80);
+    const rho = rho0 * phi / 100;
+    return { type: 'task', level: 'Работа над ошибками', question: `Относительная влажность ${phi}%, плотность насыщенного пара ${rho0} г/м³. Найдите абсолютную влажность.`, dano: `φ = ${phi}%, ρ₀ = ${rho0} г/м³`, naiti: 'ρ - ?', answer: parseFloat(rho.toFixed(1)), tolerance: 0.5, solution: `ρ = φ·ρ₀/100 = ${phi}·${rho0}/100 = ${rho.toFixed(1)} г/м³`, formula: 'ρ = φ · ρ₀ / 100%', errorTemplate: 'humidity' };
+  }]
+};
+
+const errorTestGenerators = {
+  1: () => {
+    const questions = [
+      { q: 'Удельная теплоёмкость показывает:', opts: ['Сколько теплоты нужно для нагревания 1 кг вещества на 1°C', 'Температуру плавления', 'Массу 1 м³ вещества', 'Плотность вещества'], correct: 0, expl: 'Удельная теплоёмкость — количество теплоты для нагревания 1 кг вещества на 1°C.' },
+      { q: 'При охлаждении тела теплота:', opts: ['Поглощается', 'Выделяется', 'Не изменяется', 'Исчезает'], correct: 1, expl: 'При охлаждении тело отдаёт теплоту окружающей среде.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic1' };
+  },
+  2: () => {
+    const questions = [
+      { q: 'При смешивании горячей и холодной воды:', opts: ['Горячая нагревается ещё больше', 'Происходит теплообмен', 'Температура не изменяется', 'Вода закипает'], correct: 1, expl: 'Происходит теплообмен до установления равновесной температуры.' },
+      { q: 'Уравнение теплового баланса:', opts: ['Q₁ = Q₂', 'Q₁ + Q₂ = 0', 'Q₁ · Q₂ = 0', 'Q₁/Q₂ = 100'], correct: 0, expl: 'В изолированной системе: теплота, отданная горячим телом = теплоте, полученной холодным.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic2' };
+  },
+  3: () => {
+    const questions = [
+      { q: 'Удельная теплота сгорания — это:', opts: ['Теплота для нагревания 1 кг', 'Теплота при полном сгорании 1 кг топлива', 'Температура горения', 'Масса топлива'], correct: 1, expl: 'Удельная теплота сгорания q — теплота при полном сгорании 1 кг топлива.' },
+      { q: 'Формула теплоты сгорания:', opts: ['Q = c·m·Δt', 'Q = λ·m', 'Q = q·m', 'Q = L·m'], correct: 2, expl: 'Q = q·m, где q — удельная теплота сгорания.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic3' };
+  },
+  4: () => {
+    const questions = [
+      { q: 'Плавление — это:', opts: ['Переход из твёрдого в жидкое', 'Переход из жидкого в газообразное', 'Переход из газообразного в жидкое', 'Нагревание'], correct: 0, expl: 'Плавление — переход из твёрдого кристаллического состояния в жидкое.' },
+      { q: 'Во время плавления температура:', opts: ['Повышается', 'Понижается', 'Не изменяется', 'Скачет'], correct: 2, expl: 'Вся теплота идёт на разрушение кристаллической решётки, температура не меняется.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic4' };
+  },
+  5: () => {
+    const questions = [
+      { q: 'Для расчёта общего Q при нескольких процессах нужно:', opts: ['Взять максимум', 'Сложить теплоты всех процессов', 'Перемножить', 'Взять минимум'], correct: 1, expl: 'Q_общ = Q₁ + Q₂ + Q₃ + ...' },
+      { q: 'Лёд при -10°C → вода при 20°C. Сколько процессов?', opts: ['1', '2', '3', '4'], correct: 2, expl: '3 процесса: нагрев льда, плавление, нагрев воды.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic5' };
+  },
+  6: () => {
+    const questions = [
+      { q: 'Испарение — это:', opts: ['Переход из твёрдого в жидкое', 'Переход из жидкого в газообразное', 'Переход из газообразного в жидкое', 'Нагревание'], correct: 1, expl: 'Испарение — переход из жидкого состояния в газообразное.' },
+      { q: 'При испарении жидкость:', opts: ['Нагревается', 'Охлаждается', 'Не изменяет температуру', 'Закипает'], correct: 1, expl: 'Жидкость охлаждается, так как её покидают наиболее быстрые молекулы.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic6' };
+  },
+  7: () => {
+    const questions = [
+      { q: 'КПД теплового двигателя:', opts: ['Всегда 100%', 'Больше 100%', 'Меньше 100%', 'Может быть любым'], correct: 2, expl: 'КПД всегда меньше 100% — часть теплоты отдаётся холодильнику.' },
+      { q: 'Формула КПД:', opts: ['η = Q₁/A', 'η = A/Q₁ · 100%', 'η = Q₂/Q₁', 'η = A·Q₁'], correct: 1, expl: 'η = A/Q₁ · 100%.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic7' };
+  },
+  8: () => {
+    const questions = [
+      { q: 'Абсолютная влажность — это:', opts: ['Отношение давлений', 'Масса пара в 1 м³ воздуха', 'Температура воздуха', 'Давление'], correct: 1, expl: 'Абсолютная влажность ρ — масса водяного пара в 1 м³ воздуха.' },
+      { q: 'Формула относительной влажности:', opts: ['φ = ρ·ρ₀', 'φ = ρ/ρ₀ · 100%', 'φ = ρ₀/ρ', 'φ = ρ + ρ₀'], correct: 1, expl: 'φ = ρ/ρ₀ · 100%.' }
+    ];
+    const q = pick(questions);
+    return { type: 'test', level: 'Работа над ошибками', question: q.q, options: q.opts, correct: q.correct, explanation: q.expl, errorTemplate: 'test_topic8' };
+  }
+};
+
+function checkTaskAnswer() {
+  const input = document.getElementById('answerInput');
+  const feedback = document.getElementById('feedback');
+  const solutionBtn = document.getElementById('btnShowSolution');
+  const nextBtn = document.getElementById('btnNext');
+  const checkBtn = document.getElementById('btnCheck');
+  const rawValue = input.value.trim();
+  const value = normalizeAnswer(rawValue);
+  if (value === null) {
+    showNotification('Введи численный ответ (можно дробь вида 1/2)', 'error');
+    return;
+  }
+  const task = state.currentTasks[state.currentTaskIndex];
+  const tolerance = task.tolerance || 0;
+  const isCorrect = Math.abs(value - task.answer) <= tolerance;
+  checkBtn.disabled = true;
+  checkBtn.style.opacity = '0.5';
+  input.disabled = true;
+  if (isCorrect) {
+    input.classList.add('correct');
+    feedback.className = 'feedback correct show';
+    feedback.textContent = '✅ Правильно! Молодец!';
+    playSound('success');
+    createConfetti();
+    updateCompanion('happy');
+    setTimeout(() => updateCompanion('neutral'), 3000);
+    state.currentPoints += 10;
+    state.taskResults.push({ correct: true });
+    state.stats.correct++;
+    state.stats.solved++;
+    state.stats.points += 10;
+    saveStats();
+    document.getElementById('correctCount').textContent = state.taskResults.filter(r => r.correct).length;
+    document.getElementById('gamePoints').textContent = state.currentPoints;
+    setTimeout(() => { nextBtn.style.display = 'inline-block'; }, 1000);
+  } else {
+    input.classList.add('incorrect');
+    feedback.className = 'feedback incorrect show';
+    feedback.textContent = `❌ Неправильно. Правильный ответ: ${task.answer}`;
+    playSound('error');
+    createRain();
+    updateCompanion('sad');
+    setTimeout(() => updateCompanion('neutral'), 4000);
+    state.taskResults.push({ correct: false });
+    state.stats.solved++;
+    saveStats();
+    if (task.topicId) saveError(task, task.topicId);
+    solutionBtn.style.display = 'inline-block';
+  }
+  updateProgress();
+  updateTaskDots();
+}
+
+function checkTestAnswer() {
+  if (state.selectedTestOption === undefined) {
+    showNotification('Сначала выбери вариант ответа!', 'error');
+    return;
+  }
+  const task = state.currentTasks[state.currentTaskIndex];
+  const isCorrect = state.selectedTestOption === task.correct;
+  const feedback = document.getElementById('feedback');
+  const checkBtn = document.getElementById('btnCheck');
+  const nextBtn = document.getElementById('btnNext');
+  const solutionBtn = document.getElementById('btnShowSolution');
+  checkBtn.disabled = true;
+  checkBtn.style.opacity = '0.5';
+  document.querySelectorAll('.test-option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === task.correct) btn.classList.add('correct-answer');
+    if (i === state.selectedTestOption && !isCorrect) btn.classList.add('wrong-answer');
+  });
+  if (isCorrect) {
+    feedback.className = 'feedback correct show';
+    feedback.textContent = '✅ Правильно! Отлично!';
+    playSound('success');
+    createConfetti();
+    updateCompanion('happy');
+    setTimeout(() => updateCompanion('neutral'), 3000);
+    state.currentPoints += 10;
+    state.taskResults.push({ correct: true });
+    state.stats.correct++;
+    state.stats.solved++;
+    state.stats.points += 10;
+    saveStats();
+  } else {
+    feedback.className = 'feedback incorrect show';
+    feedback.textContent = `❌ Неправильно. Правильный ответ: ${russianLetters[task.correct]}) ${task.options[task.correct]}`;
+    playSound('error');
+    createRain();
+    updateCompanion('sad');
+    setTimeout(() => updateCompanion('neutral'), 4000);
+    state.taskResults.push({ correct: false });
+    state.stats.solved++;
+    saveStats();
+    if (task.topicId) saveError(task, task.topicId);
+    solutionBtn.style.display = 'inline-block';
+  }
+  document.getElementById('correctCount').textContent = state.taskResults.filter(r => r.correct).length;
+  document.getElementById('gamePoints').textContent = state.currentPoints;
+  updateProgress();
+  updateTaskDots();
+  setTimeout(() => { nextBtn.style.display = 'inline-block'; }, 1000);
+}
+
+function checkAnswer() {
+  const task = state.currentTasks[state.currentTaskIndex];
+  if (task.type === 'test') checkTestAnswer();
+  else checkTaskAnswer();
+}
+
+function skipTask() {
+  if (state.currentTasks.length <= 1) {
+    showNotification('Это последнее задание! Нельзя пропустить.', 'error');
+    return;
+  }
+  const task = state.currentTasks[state.currentTaskIndex];
+  state.currentTasks.splice(state.currentTaskIndex, 1);
+  state.currentTasks.push(task);
+  state.skippedCount++;
+  playSound('click');
+  showNotification(`⏭ Задание перенесено в конец (${state.skippedCount} пропущено)`, 'success');
+  if (state.currentTaskIndex >= state.currentTasks.length) {
+    state.currentTaskIndex = 0;
+  }
+  renderTask();
+}
+
+function finishEarly() {
+  const solved = state.taskResults.filter(r => r.correct).length;
+  const total = state.taskResults.length;
+  const skipped = state.skippedCount;
+  const message = `Ты решил ${total} из ${state.currentTasks.length + skipped} заданий.\nПравильно: ${solved}\nПропущено: ${skipped}\n\n⚠️ Весь прогресс будет удалён и НЕ будет засчитан в статистику!\n\nТы уверен, что хочешь завершить?`;
+  if (!confirm(message)) return;
+  state.currentTasks = [];
+  state.currentTaskIndex = 0;
+  state.taskResults = [];
+  state.currentPoints = 0;
+  state.selectedTestOption = undefined;
+  state.skippedCount = 0;
+  showNotification('🏁 Тест завершён. Прогресс не сохранён.', 'success');
+  goToMainMenu();
+}
+
+function renderTaskDots() {
+  const nav = document.getElementById('taskNavigation');
+  if (!nav) return;
+  nav.innerHTML = '';
+  state.currentTasks.forEach((task, index) => {
+    const dot = document.createElement('div');
+    dot.className = 'task-dot';
+    if (index === state.currentTaskIndex) {
+      dot.classList.add('current');
+    } else if (state.taskResults[index]) {
+      if (state.taskResults[index].correct) {
+        dot.classList.add('correct');
+      } else {
+        dot.classList.add('incorrect');
+      }
+    } else {
+      dot.classList.add('unsolved');
+    }
+    dot.innerHTML = `<span class="dot-number">${index + 1}</span>`;
+    dot.onclick = () => goToTask(index);
+    nav.appendChild(dot);
+  });
+}
+
+function updateTaskDots() {
+  renderTaskDots();
+}
+
+function goToTask(index) {
+  if (index < 0 || index >= state.currentTasks.length) return;
+  if (index === state.currentTaskIndex) return;
+  state.currentTaskIndex = index;
+  renderTask();
+  playSound('click');
+}
+
+function showSolution() {
+  const task = state.currentTasks[state.currentTaskIndex];
+  const solutionBlock = document.getElementById('solutionBlock');
+  const solutionContent = document.getElementById('solutionContent');
+  const nextBtn = document.getElementById('btnNext');
+  
+  let html = '';
+  
+  // Сначала формула
+  if (task.formula) {
+    html += `
+      <div class="formula-block">
+        <h4>📐 Формула:</h4>
+        <div class="formula-text">${task.formula}</div>
+      </div>
+    `;
+  }
+  
+  // Потом решение
+  if (task.type === 'test') {
+    html += `<p><strong>Правильный ответ:</strong> ${russianLetters[task.correct]}) ${task.options[task.correct]}</p>`;
+    html += `<p style="margin-top: 15px;"><strong>💡 Объяснение:</strong></p>`;
+    html += `<p>${task.explanation}</p>`;
+  } else {
+    html += `<p style="white-space: pre-line; margin-top: 15px;">${task.solution}</p>`;
+  }
+  
+  solutionContent.innerHTML = html;
+  solutionBlock.classList.add('show');
+  nextBtn.style.display = 'inline-block';
+  document.getElementById('btnShowSolution').style.display = 'none';
+  playSound('click');
+}
+
+function nextTask() {
+  state.currentTaskIndex++;
+  if (state.currentTaskIndex >= state.currentTasks.length) {
+    showFinalScreen();
+    return;
+  }
+  renderTask();
+}
+
+function renderTask() {
+  const task = state.currentTasks[state.currentTaskIndex];
+  const taskNum = state.currentTaskIndex + 1;
+  const isTest = task.type === 'test';
+  document.getElementById('taskNumber').textContent = taskNum;
+  document.getElementById('currentTaskNum').textContent = taskNum;
+  document.getElementById('totalTasks').textContent = state.currentTasks.length;
+  document.getElementById('taskLevel').textContent = task.level ? (typeof task.level === 'number' ? `Уровень ${task.level}` : task.level) : 'Тест';
+  document.getElementById('taskQuestion').textContent = task.question;
+  
+  let contentHTML = '';
+  if (task.dano || task.naiti) {
+    contentHTML += `<div class="task-data-section">`;
+    contentHTML += `<div class="task-data-left">`;
+    if (task.dano) {
+      contentHTML += `<div class="task-data-title">Дано:</div>`;
+      contentHTML += `<div class="task-data-content"><p>${task.dano.replace(/,\s*/g, '<br>')}</p></div>`;
+    }
+    if (task.naiti) {
+      contentHTML += `<div class="task-data-divider"></div>`;
+      contentHTML += `<div class="task-data-title">Найти:</div>`;
+      contentHTML += `<div class="task-data-content"><p>${task.naiti}</p></div>`;
+    }
+    contentHTML += `</div>`;
+    contentHTML += `<div class="task-data-right">`;
+    contentHTML += `<div class="task-data-title">Решение:</div>`;
+    contentHTML += `<div class="task-data-hint">Реши задачу на черновике и впиши ответ в поле ниже ↓</div>`;
+    contentHTML += `</div>`;
+    contentHTML += `</div>`;
+  }
+  
+  if (task.options) {
+    contentHTML += `<div class="test-options">`;
+    task.options.forEach((opt, i) => {
+      contentHTML += `<button class="test-option" onclick="selectTestOption(${i})" id="testOption${i}"><span class="option-letter">${russianLetters[i]}</span>${opt}</button>`;
+    });
+    contentHTML += `</div>`;
+  }
+  
+  document.getElementById('taskContent').innerHTML = contentHTML;
+  const answerSection = document.getElementById('answerSection');
+  if (isTest) {
+    answerSection.style.display = 'none';
+  } else {
+    answerSection.style.display = 'block';
+    const input = document.getElementById('answerInput');
+    input.value = '';
+    input.className = 'answer-input';
+    input.disabled = false;
+    setTimeout(() => input.focus(), 100);
+  }
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('solutionBlock').classList.remove('show');
+  document.getElementById('btnCheck').style.display = 'inline-block';
+  document.getElementById('btnCheck').disabled = false;
+  document.getElementById('btnCheck').style.opacity = '1';
+  document.getElementById('btnShowSolution').style.display = 'none';
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('btnSkip').style.display = 'inline-block';
+  document.getElementById('btnFinish').style.display = 'inline-block';
+  state.selectedTestOption = undefined;
+  updateProgress();
+  updateCompanion('neutral');
+  renderTaskDots();
+}
+
+function selectTestOption(index) {
+  document.querySelectorAll('.test-option').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === index);
+  });
+  state.selectedTestOption = index;
+  playSound('click');
+}
+
+function updateProgress() {
+  const progress = ((state.currentTaskIndex + 1) / state.currentTasks.length) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+}
+
+function startTraining() {
+  state.currentMode = 'training';
+  state.previousScreen = 'screen-main-menu';
+  document.getElementById('topicSelectTitle').textContent = '🏋️ Тренировка: выбери тему';
+  document.getElementById('topicSelectSubtitle').textContent = '5 задач разного уровня сложности';
+  renderTopics('training');
+  showScreen('screen-topic-select');
+}
+
+function startTest() {
+  state.currentMode = 'test';
+  state.previousScreen = 'screen-main-menu';
+  document.getElementById('topicSelectTitle').textContent = '📝 Тест: выбери тему';
+  document.getElementById('topicSelectSubtitle').textContent = '10 теоретических вопросов';
+  renderTopics('test');
+  showScreen('screen-topic-select');
+}
+
+function showControlWorkMenu() {
+  state.previousScreen = 'screen-main-menu';
+  showScreen('screen-control-menu');
+}
+
+function startControlWork(type) {
+  state.controlWorkType = type;
+  if (type === 'small') {
+    state.currentMode = 'control_small';
+    state.previousScreen = 'screen-control-menu';
+    document.getElementById('topicSelectTitle').textContent = '📋 Малая контрольная: выбери тему';
+    document.getElementById('topicSelectSubtitle').textContent = '20 вопросов (теория + задачи)';
+    renderTopics('control_small');
+  } else {
+    state.currentMode = 'control_big';
+    startBigControlWork();
+    return;
+  }
+  showScreen('screen-topic-select');
+}
+
+function startOlympiad() {
+  state.currentMode = 'olympiad';
+  state.previousScreen = 'screen-main-menu';
+  document.getElementById('topicSelectTitle').textContent = '🏆 Олимпиадные задачи: выбери тему';
+  document.getElementById('topicSelectSubtitle').textContent = 'Задачи повышенной сложности — выбор уровня после темы';
+  renderTopics('olympiad');
+  showScreen('screen-topic-select');
+}
+
+function showOlympLevelSelect(topicId) {
+  const topic = topics.find(t => t.id === topicId);
+  document.getElementById('olympTopicName').textContent = topic ? topic.name : '';
+  showScreen('screen-olymp-level');
+}
+
+function selectOlympLevel(level) {
+  const topicId = state.currentTopic;
+  const tasks = olympiadTasks[topicId][level];
+  if (!tasks || tasks.length === 0) {
+    showNotification('Задачи для этого уровня загружаются...', 'error');
+    return;
+  }
+  state.olympLevel = level;
+  state.currentTasks = tasks.map(t => ({ ...t, topicId: topicId }));
+  state.currentTaskIndex = 0;
+  state.taskResults = [];
+  state.currentPoints = 0;
+  state.selectedTestOption = undefined;
+  state.skippedCount = 0;
+  startGame();
+  playSound('success');
+}
+
+function goBackFromOlympLevel() { showScreen('screen-topic-select'); }
+
+function renderTopics(mode) {
+  const grid = document.getElementById('topicsGrid');
+  if (!grid) return;
+  grid.innerHTML = topics.map(topic => `
+    <div class="topic-card" onclick="selectTopic(${topic.id}, '${mode}')">
+      <div class="topic-icon">${topic.icon}</div>
+      <div class="topic-title">${topic.name}</div>
+    </div>
+  `).join('');
+}
+
+function selectTopic(topicId, mode) {
+  state.currentTopic = topicId;
+  playSound('click');
+  if (mode === 'training') startTrainingMode(topicId);
+  else if (mode === 'test') startTestMode(topicId);
+  else if (mode === 'control_small') startSmallControlWork(topicId);
+  else if (mode === 'olympiad') showOlympLevelSelect(topicId);
+}
+
+function startTrainingMode(topicId) {
+  const tasks = trainingTasks[topicId];
+  if (!tasks || tasks.length < 5) {
+    showNotification('Задачи для этой темы загружаются...', 'error');
+    return;
+  }
+  state.currentTasks = tasks.map(t => ({ ...t, type: 'task', topicId: topicId }));
+  state.currentTaskIndex = 0;
+  state.taskResults = [];
+  state.currentPoints = 0;
+  state.selectedTestOption = undefined;
+  state.skippedCount = 0;
+  startGame();
+}
+
+function startTestMode(topicId) {
+  const questions = testQuestions[topicId];
+  if (!questions || questions.length < 10) {
+    showNotification('Вопросы для этой темы загружаются...', 'error');
+    return;
+  }
+  state.currentTasks = questions.map(q => ({ ...q, type: 'test', topicId: topicId }));
+  state.currentTaskIndex = 0;
+  state.taskResults = [];
+  state.currentPoints = 0;
+  state.selectedTestOption = undefined;
+  state.skippedCount = 0;
+  startGame();
+}
+
+function startSmallControlWork(topicId) {
+  const tasks = trainingTasks[topicId] || [];
+  const questions = testQuestions[topicId] || [];
+  const allTasks = [];
+  tasks.forEach(task => { allTasks.push({ ...task, type: 'task', topicId }); });
+  questions.forEach(q => { allTasks.push({ ...q, type: 'test', topicId }); });
+  shuffleArray(allTasks);
+  while (allTasks.length < 20) {
+    const randomTask = allTasks[Math.floor(Math.random() * allTasks.length)];
+    allTasks.push({ ...randomTask });
+  }
+  state.currentTasks = allTasks.slice(0, 20);
+  state.currentTaskIndex = 0;
+  state.taskResults = [];
+  state.currentPoints = 0;
+  state.selectedTestOption = undefined;
+  state.skippedCount = 0;
+  startGame();
+}
+
+function startBigControlWork() {
+  state.currentTopic = 0;
+  const allTasks = [];
+  for (let topicId = 1; topicId <= 8; topicId++) {
+    const tasks = trainingTasks[topicId] || [];
+    const questions = testQuestions[topicId] || [];
+    tasks.forEach(task => { allTasks.push({ ...task, type: 'task', topicId }); });
+    questions.forEach(q => { allTasks.push({ ...q, type: 'test', topicId }); });
+  }
+  shuffleArray(allTasks);
+  while (allTasks.length < 50) {
+    const randomTask = allTasks[Math.floor(Math.random() * allTasks.length)];
+    allTasks.push({ ...randomTask });
+  }
+  state.currentTasks = allTasks.slice(0, 50);
+  state.currentTaskIndex = 0;
+  state.taskResults = [];
+  state.currentPoints = 0;
+  state.selectedTestOption = undefined;
+  state.skippedCount = 0;
+  startGame();
+}
+
+function startGame() {
+  showScreen('screen-game');
+  renderTask();
+}
+
+function showFinalScreen() {
+  const correct = state.taskResults.filter(r => r.correct).length;
+  const total = state.taskResults.length;
+  const wrong = total - correct;
+  const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('finalCorrect').textContent = correct;
+  document.getElementById('finalWrong').textContent = wrong;
+  document.getElementById('finalPoints').textContent = state.currentPoints;
+  document.getElementById('finalScore').textContent = percentage + '%';
+  if (state.currentMode !== 'error_work' && state.currentTopic) {
+    if (state.currentMode === 'control_big') {
+      const topicResults = {};
+      state.taskResults.forEach((r, idx) => {
+        const task = state.currentTasks[idx];
+        if (!task) return;
+        const tid = task.topicId;
+        if (!tid) return;
+        if (!topicResults[tid]) topicResults[tid] = { correct: 0, total: 0 };
+        topicResults[tid].total++;
+        if (r && r.correct) topicResults[tid].correct++;
+      });
+      Object.keys(topicResults).forEach(tid => {
+        recordTopicResult(parseInt(tid), topicResults[tid].correct, topicResults[tid].total);
+      });
+    } else {
+      recordTopicResult(state.currentTopic, correct, total);
+    }
+  }
+  let message = '';
+  let title = '';
+  if (state.currentMode === 'olympiad') {
+    const levelNames = { bronze: '🥉 Бронзовый', silver: '🥈 Серебряный', gold: '🥇 Золотой' };
+    const levelName = levelNames[state.olympLevel] || '';
+    title = `🏆 Олимпиада: ${levelName}`;
+    if (percentage >= 80) message = `${state.playerName}, блестяще! Ты готов к настоящей олимпиаде!`;
+    else if (percentage >= 60) message = `${state.playerName}, отличный результат на ${levelName.toLowerCase()} уровне!`;
+    else message = `${state.playerName}, олимпиадные задачи — это непросто. Попробуй ещё раз!`;
+  } else if (state.currentMode === 'error_work') {
+    title = '🔧 Работа над ошибками завершена!';
+    if (percentage >= 80) message = `Отлично, ${state.playerName}! Ты разобрался со своими ошибками!`;
+    else if (percentage >= 50) message = `Хороший прогресс, ${state.playerName}! Продолжай работать над ошибками!`;
+    else message = `${state.playerName}, не сдавайся! Попробуй ещё раз разобраться в решениях.`;
+  } else if (percentage >= 90) {
+    title = '🏆 Превосходно!';
+    message = `${state.playerName}, ты настоящий физик! Почти всё правильно! Так держать!`;
+  } else if (percentage >= 70) {
+    title = '🎉 Отлично!';
+    message = `Хороший результат, ${state.playerName}! Ты хорошо знаешь тему!`;
+  } else if (percentage >= 50) {
+    title = '👍 Неплохо!';
+    message = `${state.playerName}, ты на правильном пути! Ещё немного практики — и будет отлично!`;
+  } else {
+    title = '💪 Не сдавайся!';
+    message = `${state.playerName}, каждый ошибается! Попробуй пройти ещё раз и разобраться в решениях!`;
+  }
+  if (state.skippedCount > 0) {
+    message += `\n\n⏭ Пропущено заданий: ${state.skippedCount}`;
+  }
+  document.getElementById('finalTitle').textContent = title;
+  document.getElementById('finalMessage').textContent = message;
+  playSound('final');
+  if (percentage >= 70) createConfetti();
+  showScreen('screen-final');
+}
+
+function restartCurrentMode() {
+  if (state.currentMode === 'training') startTrainingMode(state.currentTopic);
+  else if (state.currentMode === 'test') startTestMode(state.currentTopic);
+  else if (state.currentMode === 'control_small') startSmallControlWork(state.currentTopic);
+  else if (state.currentMode === 'control_big') startBigControlWork();
+  else if (state.currentMode === 'olympiad') selectOlympLevel(state.olympLevel);
+  else if (state.currentMode === 'error_work') startErrorWork(state.currentErrorMode);
+}
+
+function confirmExit() {
+  if (confirm('Ты уверен, что хочешь выйти? Прогресс будет потерян!')) {
+    goToMainMenu();
+  }
+}
+
+function normalizeAnswer(input) {
+  if (!input) return null;
+  input = input.trim().replace(',', '.');
+  if (input.includes('/')) {
+    const parts = input.split('/');
+    if (parts.length === 2) {
+      const num = parseFloat(parts[0]);
+      const den = parseFloat(parts[1]);
+      if (!isNaN(num) && !isNaN(den) && den !== 0) return num / den;
+    }
+    return null;
+  }
+  const num = parseFloat(input);
+  if (isNaN(num)) return null;
+  return num;
+}
+
+function showNotification(text, type) {
+  const notif = document.getElementById('notification');
+  notif.textContent = text;
+  notif.className = `notification ${type} show`;
+  setTimeout(() => notif.classList.remove('show'), 3000);
+}
+
+document.getElementById('soundToggle').addEventListener('click', function() {
+  state.soundEnabled = !state.soundEnabled;
+  this.textContent = state.soundEnabled ? '🔊' : '🔇';
+  if (state.soundEnabled) { initAudio(); playSound('click'); }
+});
+
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+document.addEventListener('mousemove', (e) => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  cursorDot.style.left = e.clientX + 'px';
+  cursorDot.style.top = e.clientY + 'px';
+});
+document.addEventListener('mousedown', () => { cursor.style.transform = 'translate(-50%, -50%) scale(0.8)'; });
+document.addEventListener('mouseup', () => { cursor.style.transform = 'translate(-50%, -50%) scale(1)'; });
+
+function createBackgroundAnimation() {
+  const bg = document.getElementById('bgAnimation');
+  const colors = ['#4a90d9', '#f39c12', '#27ae60', '#e74c3c', '#9b59b6'];
+  for (let i = 0; i < 20; i++) {
+    const mol = document.createElement('div');
+    mol.className = 'molecule';
+    const size = Math.random() * 30 + 10;
+    mol.style.width = size + 'px';
+    mol.style.height = size + 'px';
+    mol.style.left = Math.random() * 100 + '%';
+    mol.style.background = colors[Math.floor(Math.random() * colors.length)];
+    mol.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    mol.style.animationDelay = (Math.random() * 10) + 's';
+    bg.appendChild(mol);
+  }
+  for (let i = 0; i < 30; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'energy-particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.top = Math.random() * 100 + '%';
+    particle.style.animationDelay = (Math.random() * 3) + 's';
+    particle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    bg.appendChild(particle);
+  }
+}
+
+function createConfetti() {
+  const container = document.getElementById('effectsContainer');
+  container.innerHTML = '';
+  const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#95E1D3', '#F38181', '#AA96DA', '#FCBAD3', '#FFFFD2', '#A8E6CF', '#FF8B94', '#FFB347', '#77DD77', '#FF6961', '#CDB4DB', '#FFC8DD'];
+  const shapes = ['square', 'circle', 'triangle', 'star'];
+  
+  for (let i = 0; i < 150; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const size = Math.random() * 12 + 6;
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.width = size + 'px';
+    confetti.style.height = size + 'px';
+    confetti.style.background = color;
+    confetti.style.animationDelay = (Math.random() * 0.8) + 's';
+    confetti.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+    
+    if (shape === 'circle') {
+      confetti.style.borderRadius = '50%';
+    } else if (shape === 'triangle') {
+      confetti.style.width = '0';
+      confetti.style.height = '0';
+      confetti.style.background = 'transparent';
+      confetti.style.borderLeft = size/2 + 'px solid transparent';
+      confetti.style.borderRight = size/2 + 'px solid transparent';
+      confetti.style.borderBottom = size + 'px solid ' + color;
+    } else if (shape === 'star') {
+      confetti.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)';
+    }
+    
+    confetti.style.boxShadow = `0 0 ${size}px ${color}`;
+    container.appendChild(confetti);
+  }
+  
+  setTimeout(() => container.innerHTML = '', 5000);
+}
+
+function createRain() {
+  const container = document.getElementById('effectsContainer');
+  container.innerHTML = '';
+  const colors = ['#4a90d9', '#5dade2', '#85c1e9', '#aed6f1', '#d4e6f1', '#e74c3c', '#ec7063', '#f1948a'];
+  
+  for (let i = 0; i < 200; i++) {
+    const drop = document.createElement('div');
+    drop.className = 'rain-drop';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const width = Math.random() * 3 + 2;
+    const height = Math.random() * 20 + 15;
+    
+    drop.style.left = Math.random() * 100 + '%';
+    drop.style.width = width + 'px';
+    drop.style.height = height + 'px';
+    drop.style.background = `linear-gradient(to bottom, transparent, ${color})`;
+    drop.style.animationDelay = (Math.random() * 1.5) + 's';
+    drop.style.animationDuration = (Math.random() * 0.8 + 0.8) + 's';
+    drop.style.boxShadow = `0 0 10px ${color}`;
+    
+    container.appendChild(drop);
+  }
+  
+  setTimeout(() => container.innerHTML = '', 3000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  createBackgroundAnimation();
+  loadErrorHistory();
+  loadTopicStats();
+  updateErrorBadge();
+  setRandomBackground();
+  document.getElementById('playerName').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') goToCharacterSelect();
+  });
+  document.getElementById('answerInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      const checkBtn = document.getElementById('btnCheck');
+      if (!checkBtn.disabled) checkAnswer();
+    }
+  });
+  
+  startCompanionAnimation();
+});
+
+const savedStats = localStorage.getItem('smesharikiPhysicsStats');
+if (savedStats) {
+  state.stats = JSON.parse(savedStats);
+}
+</script>
+</body>
+</html>
